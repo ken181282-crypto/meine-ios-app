@@ -1,0 +1,29 @@
+# Bauplan für das Xcode-Projekt.
+# Auf dem Mac-Server von GitHub wird daraus automatisch das Xcode-Projekt erzeugt
+# (mit dem Werkzeug "XcodeGen"). Du musst hier normalerweise nichts ändern.
+name: MeineApp
+options:
+  bundleIdPrefix: de.meineapp
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  MeineApp:
+    type: application
+    platform: iOS
+    sources:
+      - MeineApp
+    settings:
+      base:
+        PRODUCT_NAME: MeineApp
+        PRODUCT_BUNDLE_IDENTIFIER: de.meineapp.MeineApp
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Meine App"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
