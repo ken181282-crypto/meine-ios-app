@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a84ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Swift Editor">
+  <title>Swift Editor</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="title">Swift Editor</h1>
+    <span id="repoLabel" class="muted"></span>
+  </header>
+
+  <main>
+    <!-- DATEIEN -->
+    <section id="view-files" class="view">
+      <div class="row">
+        <button id="btnReloadFiles" class="btn">↻ Neu laden</button>
+        <button id="btnNewFile" class="btn">＋ Neue Datei</button>
+      </div>
+      <label class="check"><input type="checkbox" id="showAll"> Alle Dateien zeigen (auch Technik-Dateien)</label>
+      <ul id="fileList" class="list"></ul>
+    </section>
+
+    <!-- EDITOR -->
+    <section id="view-editor" class="view">
+      <div class="editor-head">
+        <div class="filename"><span id="fileName" class="mono">Keine Datei geöffnet</span><span id="dirty" class="dirty" hidden>●</span></div>
+        <div class="row">
+          <button id="btnDelete" class="btn danger small" disabled>Löschen</button>
+          <button id="btnSave" class="btn primary" disabled>Speichern</button>
+        </div>
+      </div>
+      <textarea id="code" class="code" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" placeholder="Öffne zuerst eine Datei unter „Dateien“."></textarea>
+      <div class="statusline muted"><span id="cursorPos">Zeile 1</span><button id="btnGoto" class="link">Zu Zeile …</button></div>
+      <div id="keys" class="keys"></div>
+    </section>
+
+    <!-- BAUEN -->
+    <section id="view-build" class="view">
+      <button id="btnBuild" class="btn primary big">▶︎ App jetzt bauen</button>
+      <p class="muted small">Nach jedem Speichern wird die App automatisch neu gebaut. Ein Bau dauert meist 3–6 Minuten.</p>
+      <ul id="runList" class="list"></ul>
+      <div id="runDetail" class="card" hidden></div>
+    </section>
+
+    <!-- EINSTELLUNGEN -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2>Verbindung zu GitHub</h2>
+        <label>Benutzername<input id="setOwner" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label>Speicherplatz (Repository)<input id="setRepo" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label>Zweig (Branch)<input id="setBranch" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label>Zugangs-Schlüssel (Token)<input id="setToken" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></label>
+        <div class="row">
+          <button id="btnConnect" class="btn primary">Speichern &amp; testen</button>
+          <button id="btnLogout" class="btn danger">Schlüssel löschen</button>
+        </div>
+        <p id="connectResult" class="small"></p>
+        <p class="muted small">Der Schlüssel wird nur auf diesem iPhone gespeichert und nur an GitHub geschickt.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-view="files" class="tab"><span>📁</span>Dateien</button>
+    <button data-view="editor" class="tab"><span>✏️</span>Editor</button>
+    <button data-view="build" class="tab"><span>🔨</span>Bauen</button>
+    <button data-view="settings" class="tab"><span>⚙️</span>Einstellungen</button>
+  </nav>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

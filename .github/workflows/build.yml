@@ -23,10 +23,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Code holen
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: XcodeGen installieren
-        run: brew install xcodegen
+      - name: Werkzeuge installieren
+        run: brew install xcodegen xcbeautify
 
       - name: Xcode-Projekt erzeugen
         run: xcodegen generate
@@ -43,7 +43,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build
+            build | xcbeautify --renderer github-actions
 
       - name: .ipa-Datei packen
         run: |
@@ -53,7 +53,7 @@ jobs:
           ls -lh MeineApp.ipa
 
       - name: .ipa zum Herunterladen bereitstellen
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: MeineApp-ipa
           path: MeineApp.ipa
