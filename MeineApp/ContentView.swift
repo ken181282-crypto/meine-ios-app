@@ -28,7 +28,7 @@ struct ContentView: View {
 
                 HStack(spacing: 16) {
                     Button("Tippen") {
-                        zaehler += 1
+                        zaehler += "eins"
                     }
                     .buttonStyle(.borderedProminent)
 
