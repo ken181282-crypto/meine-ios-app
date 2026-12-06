@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fleischkontrolle · Döner Grill Imbiss</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary: #9e1c1c;
+      --primary-dark: #7f1515;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --surface: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+
+    #loginOverlay { position: fixed; inset: 0; z-index: 9999; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 20px; }
+    #loginOverlay.show { display: flex; }
+    .login-card { width: 100%; max-width: 360px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }
+    .login-card h2 { margin: 0 0 4px 0; font-size: 1.25rem; }
+    .login-card p { margin: 0 0 16px 0; color: var(--text-muted); font-size: 0.9rem; }
+    .login-card input { width: 100%; font-size: 16px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 12px; margin-bottom: 10px; font-family: inherit; }
+    .login-card button { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 700; font-size: 1rem; font-family: inherit; cursor: pointer; }
+    #loginErr { display: none; color: var(--danger); font-size: 0.85rem; margin-top: 10px; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px 14px 64px 14px;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 18px 20px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    .header-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .header-sub {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .date-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .section-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .section-heading {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .section-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.94rem;
+      font-weight: 600;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="date"] {
+      width: auto;
+      min-width: 142px;
+      height: 38px;
+      font-size: 0.85rem;
+      background: var(--surface);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .photo-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .photo-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .photo-row-top label {
+      margin: 0;
+      white-space: nowrap;
+      color: var(--text-main);
+      font-size: 0.8rem;
+    }
+
+    .photo-row-top select {
+      height: 36px;
+      font-size: 0.85rem;
+      max-width: 190px;
+    }
+
+    .camera-zone {
+      position: relative;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      background: #ffffff;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .camera-zone img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: none;
+    }
+
+    .camera-placeholder {
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .camera-icon-circle {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 8px auto;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+    }
+
+    .camera-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .camera-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ai-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: none;
+      text-align: center;
+    }
+
+    .ai-badge strong {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #4ade80;
+    }
+
+    .ai-badge span {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+
+    .spit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .spit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .spit-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .spit-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+
+    .dot.kalb {
+      background: var(--primary);
+    }
+
+    .spit-amount {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spit-amount.has-loss {
+      color: var(--danger);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 8px;
+    }
+
+    input.waste-input {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    input.waste-input:not(:placeholder-shown) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .total-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .total-bar-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .total-bar-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-dark {
+      background: #0f172a;
+      color: #ffffff;
+      margin-top: 14px;
+    }
+
+    .btn-ghost {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      height: 40px;
+      font-size: 0.84rem;
+      margin-top: 10px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .kpi-box.full {
+      grid-column: span 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-box.full .kpi-label {
+      color: #94a3b8;
+      margin-bottom: 0;
+      font-size: 0.84rem;
+    }
+
+    .kpi-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-box.full .kpi-val {
+      color: #ffffff;
+      font-size: 1.22rem;
+    }
+
+    .history-header {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 18px 0 10px 0;
+    }
+
+    .history-list {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .history-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #reportOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #cbd5e1;
+      z-index: 3500;
+      overflow-y: auto;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 10px 40px 10px;
+    }
+
+    .report-toolbar {
+      max-width: 860px;
+      margin: 0 auto 14px auto;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: calc(8px + env(safe-area-inset-top, 0px));
+      z-index: 3510;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+
+    .report-toolbar button {
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .btn-pdf-download { background: var(--primary); color: #ffffff; }
+    .btn-pdf-print { background: #334155; color: #ffffff; }
+    .btn-pdf-close { background: #475569; color: #ffffff; }
+
+    .sumup-page {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 36px 32px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .sumup-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .sumup-brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .sumup-brand-badge {
+      background: var(--primary);
+      color: #ffffff;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .sumup-h1 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .sumup-address-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .sumup-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .sumup-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 14px 12px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 96px;
+    }
+
+    .sumup-card.highlight {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .sumup-card-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .sumup-card.highlight .sumup-card-title {
+      color: #cbd5e1;
+    }
+
+    .sumup-card-value {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: auto;
+    }
+
+    table.sumup-tx-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 10px;
+    }
+
+    table.sumup-tx-table th {
+      border-top: 1.5px solid #0f172a;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 6px;
+      text-align: left;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    table.sumup-tx-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    table.sumup-tx-table th.right,
+    table.sumup-tx-table td.right {
+      text-align: right;
+    }
+
+    @media print {
+      body > *:not(#reportOverlay) { display: none !important; }
+      body { background: #ffffff !important; padding: 0 !important; }
+      #reportOverlay { display: block !important; position: static !important; background: #ffffff !important; padding: 0 !important; }
+      .report-toolbar { display: none !important; }
+      .sumup-page { box-shadow: none !important; max-width: 100% !important; padding: 10mm !important; }
+    }
+  
+    /* =====================================================
+       APPLE-THEME · gleiche Designsprache wie die Kunden-App
+       ===================================================== */
+    :root {
+      color-scheme: light;
+      --primary: #9e1c1c;
+      --primary-dark: #861616;
+      --bg: #f2f2f7;
+      --card-bg: #ffffff;
+      --surface: #f2f2f7;
+      --text-main: #1c1c1e;
+      --text-muted: #6c6c70;
+      --border: rgba(60, 60, 67, 0.14);
+      --border-strong: rgba(60, 60, 67, 0.2);
+      --success: #1e8e3e;
+      --danger: #c4261c;
+      --fill: rgba(118, 118, 128, 0.12);
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif; padding: 24px 16px 72px 16px; font-size: 17px; }
+    button, select, input { font-family: inherit; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    header { background: transparent; color: var(--text-main); padding: 4px 4px 20px 4px; border-radius: 0; box-shadow: none; margin-bottom: 0; }
+    .header-title { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.034em; line-height: 1.1; }
+    header { gap: 12px; }
+    .header-sub { font-size: 1.0625rem; color: var(--text-muted); margin-top: 4px; font-weight: 400; }
+    .date-pill { background: var(--fill); border: none; color: var(--text-main); font-size: 0.875rem; font-weight: 600; padding: 7px 13px; }
+
+    .card { border: none; box-shadow: none; border-radius: 16px; padding: 18px; }
+    .section-heading { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
+    .section-desc { font-size: 0.8125rem; }
+    label { font-size: 0.8125rem; font-weight: 500; }
+
+    input[type="number"], input[type="date"], select { height: 46px; border: none; background: var(--fill); border-radius: 12px; font-size: 1rem; font-weight: 500; }
+    input[type="date"] { height: 40px; font-size: 0.9375rem; border-radius: 10px; }
+    input:focus, select:focus { outline: none; border: none; box-shadow: 0 0 0 2px var(--primary); }
+
+    .photo-block { background: var(--surface); border: none; border-radius: 14px; padding: 12px; }
+    .photo-row-top label { font-size: 0.9375rem; font-weight: 500; }
+    .photo-row-top select { height: 38px; font-size: 0.9375rem; max-width: none; flex: 1; }
+    .camera-zone { border: none; background: var(--card-bg); border-radius: 12px; }
+    .camera-icon-circle { background: var(--fill); border: none; }
+    .camera-title { font-size: 1rem; font-weight: 600; }
+    .camera-hint { font-size: 0.8125rem; }
+    .ai-badge { background: rgba(44, 44, 46, 0.92); }
+
+    .spit-card { background: var(--surface); border: none; border-radius: 14px; }
+    .spit-name { font-size: 1.0625rem; font-weight: 600; }
+    .spit-amount { font-size: 0.9375rem; font-weight: 600; }
+    input.waste-input { background: var(--card-bg); border: none; box-shadow: inset 0 0 0 1.5px var(--border-strong); font-weight: 600; }
+    input.waste-input:not(:placeholder-shown) { border: none; box-shadow: inset 0 0 0 1.5px var(--primary); color: var(--primary); }
+    input.waste-input:focus { box-shadow: 0 0 0 2px var(--primary); }
+
+    .btn { border-radius: 16px; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em; }
+    .btn-dark { background: var(--fill); color: var(--text-main); }
+    .btn-ghost { background: var(--fill); border: none; color: var(--text-main); font-weight: 500; }
+    .kpi-box { border: none; border-radius: 14px; }
+    .history-item { border: none; border-radius: 14px; }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+
+<div id="loginOverlay" class="show">
+  <form class="login-card" id="loginForm">
+    <h2>Fleischkontrolle</h2>
+    <p>Bitte mit den Admin-Daten anmelden.</p>
+    <input type="email" id="loginEmail" placeholder="E-Mail-Adresse" autocomplete="username" required>
+    <input type="password" id="loginPw" placeholder="Passwort" autocomplete="current-password" required>
+    <button type="submit">Anmelden</button>
+    <div id="loginErr">Login fehlgeschlagen. Bitte E-Mail und Passwort prüfen.</div>
+  </form>
+</div>
+
+<div class="app-container">
+  <header>
+    <div>
+      <h1 class="header-title">Fleischkontrolle</h1>
+      <div class="header-sub">Döner Grill Imbiss · Brechen</div>
+    </div>
+    <div class="date-pill" id="currentDateDisplay">--.--.----</div>
+  </header>
+
+  <div class="card">
+    <div class="section-top">
+      <div>
+        <h2 class="section-heading">Tageserfassung</h2>
+        <div class="section-desc">3 Spieße verwalten &amp; Restmengen buchen</div>
+      </div>
+      <input type="date" id="selectedDateInput" onchange="onDateChanged()">
+    </div>
+
+    <div class="photo-block">
+      <div class="photo-row-top">
+        <label for="photoTargetSpit">Foto-Wert zuweisen:</label>
+        <select id="photoTargetSpit">
+          <option value="haehnchen1">Hähnchen Spieß 1</option>
+          <option value="haehnchen2">Hähnchen Spieß 2</option>
+          <option value="kalb">Kalb Spieß</option>
+        </select>
+      </div>
+
+      <input type="file" id="cameraInput" accept="image/*" style="display: none;">
+
+      <div class="camera-zone" id="cameraTapZone">
+        <div class="camera-placeholder" id="cameraPlaceholder">
+          <div class="camera-icon-circle" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <div class="camera-title">Foto aufnehmen oder aus Mediathek</div>
+          <div class="camera-hint">KI erkennt die Menge im Behälter automatisch</div>
+        </div>
+        <img id="photoPreview" alt="Vorschau">
+        <div class="ai-badge" id="aiOverlay">
+          <strong id="aiResultText">Analysiere Foto...</strong>
+          <span id="aiSubText">Bitte kurz warten</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-ghost" id="retakeBtn" style="display: none;">
+        Anderes Foto wählen
+      </button>
+    </div>
+
+    <div class="spit-list">
+      <div class="spit-card">
+        <div class="spit-card-head">
+          <span class="spit-name"><span class="dot"></span>Hähnchen Spieß 1</span>
+          <span class="spit-amount" id="lossH1">0,00 €</span>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="startH1">Start (kg)</label>
+            <input type="number" id="startH1" value="20" step="0.5" inputmode="decimal" oninput="berechneAlles()">
+          </div>
+          <div>
+            <label for="ekH1">EK (€/kg)</label>
+            <input type="number" id="ekH1" value="5.00" step="0.10" inputmode="decimal" oninput="berechneAlles()">
+          </div>
+          <div>
+            <label for="abfallH1">Müll (kg)</label>
+            <input type="number" id="abfallH1" class="waste-input" placeholder="0,0" step="0.1" inputmode="decimal" oninput="berechneAlles()">
+          </div>
+        </div>
+      </div>
+
+      <div class="spit-card">
+        <div class="spit-card-head">
+          <span class="spit-name"><span class="dot"></span>Hähnchen Spieß 2</span>
+          <span class="spit-amount" id="lossH2">0,00 €</span>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="startH2">Start (kg)</label>
+            <input type="number" id="startH2" value="20" step="0.5" inputmode="decimal" oninput="berechneAlles()">
+          </div>
+          <div>
+            <label for="ekH2">EK (€/kg)</label>
+            <input type="number" id="ekH2" value="5.00" step="0.10" inputmode="decimal" oninput="berechneAlles()">
+          </div>
+          <div>
+            <label for="abfallH2">Müll (kg)</label>
+            <input type="number" id="abfallH2" class="waste-input" placeholder="0,0" step="0.1" inputmode="decimal" oninput="berechneAlles()">
+          </div>
+        </div>
+      </div>
+
+      <div class="spit-card">
+        <div class="spit-card-head">
+          <span class="spit-name"><span class="dot kalb"></span>Kalb Spieß</span>
+          <span class="spit-amount" id="lossK">0,00 €</span>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="startK">Start (kg)</label>
+            <input type="number" id="startK" value="10" step="0.5" inputmode="decimal" oninput="berechneAlles()">
+          </div>
+          <div>
+            <label for="ekK">EK (€/kg)</label>
+            <input type="number" id="ekK" value="12.00" step="0.10" inputmode="decimal" oninput="berechneAlles()">
+          </div>
+          <div>
+            <label for="abfallK">Müll (kg)</label>
+            <input type="number" id="abfallK" class="waste-input" placeholder="0,0" step="0.1" inputmode="decimal" oninput="berechneAlles()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="total-bar">
+      <span class="total-bar-label">Tagesverlust gesamt</span>
+      <span class="total-bar-value" id="todayTotalLoss">0,00 €</span>
+    </div>
+
+    <button type="button" class="btn btn-primary" id="saveBtn">
+      Tagesdaten speichern
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="section-top">
+      <div>
+        <h2 class="section-heading">Monatsbilanz</h2>
+        <div class="section-desc">Übersicht &amp; PDF-Nachweis</div>
+      </div>
+      <select id="monthSelect" style="width: auto; min-width: 145px; height: 38px; font-size: 0.85rem; background: var(--surface);" onchange="loadMonthlyAccounting()"></select>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-label">Hähnchen Müll</div>
+        <div class="kpi-val" id="monthHaehnchenKg">0,0 kg</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Kalb Müll</div>
+        <div class="kpi-val" id="monthKalbKg">0,0 kg</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Gesamtmenge</div>
+        <div class="kpi-val" id="monthWasteKg">0,0 kg</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Erfasste Tage</div>
+        <div class="kpi-val" id="monthDaysCount">0 Tage</div>
+      </div>
+      <div class="kpi-box full">
+        <span class="kpi-label">Geldverlust im Monat</span>
+        <span class="kpi-val" id="monthLossEuro">0,00 €</span>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-dark" onclick="openSumUpReport()">
+      Monatsbericht öffnen / PDF drucken
+    </button>
+
+    <div class="history-header">Verlauf im gewählten Monat</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<div id="reportOverlay">
+  <div class="report-toolbar">
+    <strong id="reportToolbarTitle" style="font-size: 0.9rem;">Waren &amp; Abfallbericht</strong>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="btn-pdf-download" onclick="downloadRealPdf()">Als PDF speichern</button>
+      <button type="button" class="btn-pdf-print" onclick="window.print()">Drucken</button>
+      <button type="button" class="btn-pdf-close" onclick="closeSumUpReport()">Schließen</button>
+    </div>
+  </div>
+  <div id="reportPrintArea" class="sumup-page"></div>
+</div>
+
+<script type="module">
+  // Der Gemini-Schlüssel liegt NICHT mehr hier, sondern nur noch auf dem Server (Netlify-Funktion "ki-fleisch").
+  const KI_ENDPOINT = '/.netlify/functions/ki-fleisch';
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCtJD_5AXQkuTSjUd4ROgVlTVkOpp-toak",
+    authDomain: "doener-grill-imbiss.firebaseapp.com",
+    projectId: "doener-grill-imbiss",
+    storageBucket: "doener-grill-imbiss.firebasestorage.app",
+    messagingSenderId: "446494345975",
+    appId: "1:446494345975:web:729387c07d52802540a1f2",
+    measurementId: "G-9N1GLDNBH7"
+  };
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, collection, doc, setDoc, getDocs, query, where, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  const heute = new Date();
+  const todayKey = `${heute.getFullYear()}-${String(heute.getMonth() + 1).padStart(2, '0')}-${String(heute.getDate()).padStart(2, '0')}`;
+
+  const dateInput = document.getElementById('selectedDateInput');
+  dateInput.value = todayKey;
+  document.getElementById('currentDateDisplay').innerText = heute.toLocaleDateString('de-DE');
+
+  function pad(n) { return n.toString().padStart(2, '0'); }
+  function fmtEur(n) { return (+n || 0).toFixed(2).replace('.', ',') + ' €'; }
+  function fmtKg(n) { return (+n || 0).toFixed(1).replace('.', ',') + ' kg'; }
+
+  function applyDefaultsForDate(dateStr) {
+    const parts = dateStr.split('-');
+    const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    const isSaturday = d.getDay() === 6;
+
+    document.getElementById('startH1').value = isSaturday ? '15' : '20';
+    document.getElementById('startH2').value = isSaturday ? '15' : '20';
+    document.getElementById('startK').value = '10';
+
+    document.getElementById('ekH1').value = '5.00';
+    document.getElementById('ekH2').value = '5.00';
+    document.getElementById('ekK').value = '12.00';
+  }
+
+  function initMonthSelector() {
+    const sel = document.getElementById('monthSelect');
+    if (!sel) return;
+    sel.innerHTML = '';
+    const now = new Date();
+    const monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const mKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+      const label = `${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+      const opt = document.createElement('option');
+      opt.value = mKey;
+      opt.text = label;
+      sel.appendChild(opt);
+    }
+  }
+  initMonthSelector();
+
+  function berechneAlles() {
+    const ekH1 = parseFloat(document.getElementById('ekH1').value) || 0;
+    const abfallH1 = parseFloat(document.getElementById('abfallH1').value) || 0;
+    const lossH1 = +(abfallH1 * ekH1).toFixed(2);
+
+    const ekH2 = parseFloat(document.getElementById('ekH2').value) || 0;
+    const abfallH2 = parseFloat(document.getElementById('abfallH2').value) || 0;
+    const lossH2 = +(abfallH2 * ekH2).toFixed(2);
+
+    const ekK = parseFloat(document.getElementById('ekK').value) || 0;
+    const abfallK = parseFloat(document.getElementById('abfallK').value) || 0;
+    const lossK = +(abfallK * ekK).toFixed(2);
+
+    const totalLoss = +(lossH1 + lossH2 + lossK).toFixed(2);
+
+    const elH1 = document.getElementById('lossH1');
+    elH1.innerText = fmtEur(lossH1);
+    elH1.classList.toggle('has-loss', lossH1 > 0);
+
+    const elH2 = document.getElementById('lossH2');
+    elH2.innerText = fmtEur(lossH2);
+    elH2.classList.toggle('has-loss', lossH2 > 0);
+
+    const elK = document.getElementById('lossK');
+    elK.innerText = fmtEur(lossK);
+    elK.classList.toggle('has-loss', lossK > 0);
+
+    const elTotal = document.getElementById('todayTotalLoss');
+    elTotal.innerText = fmtEur(totalLoss);
+    elTotal.style.color = totalLoss > 0 ? 'var(--primary)' : 'var(--text-main)';
+
+    return { lossH1, lossH2, lossK, totalLoss };
+  }
+  window.berechneAlles = berechneAlles;
+
+  async function onDateChanged(overrideDate = null) {
+    if (overrideDate) {
+      dateInput.value = overrideDate;
+    }
+    const selectedDate = dateInput.value;
+    if (!selectedDate) return;
+    document.getElementById('currentDateDisplay').innerText = selectedDate.split('-').reverse().join('.');
+    applyDefaultsForDate(selectedDate);
+
+    try {
+      const docRef = doc(db, "warenkontrolle", selectedDate);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        if (typeof data.startH1 !== 'undefined') document.getElementById('startH1').value = data.startH1;
+        if (typeof data.ekH1 !== 'undefined') document.getElementById('ekH1').value = data.ekH1;
+        document.getElementById('abfallH1').value = data.abfallH1 > 0 ? data.abfallH1 : '';
+
+        if (typeof data.startH2 !== 'undefined') document.getElementById('startH2').value = data.startH2;
+        if (typeof data.ekH2 !== 'undefined') document.getElementById('ekH2').value = data.ekH2;
+        document.getElementById('abfallH2').value = data.abfallH2 > 0 ? data.abfallH2 : '';
+
+        if (typeof data.startK !== 'undefined') document.getElementById('startK').value = data.startK;
+        if (typeof data.ekK !== 'undefined') document.getElementById('ekK').value = data.ekK;
+        document.getElementById('abfallK').value = data.abfallK > 0 ? data.abfallK : '';
+      } else {
+        document.getElementById('abfallH1').value = '';
+        document.getElementById('abfallH2').value = '';
+        document.getElementById('abfallK').value = '';
+      }
+      berechneAlles();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  window.onDateChanged = onDateChanged;
+
+  const cameraInput = document.getElementById('cameraInput');
+  const cameraTapZone = document.getElementById('cameraTapZone');
+  const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+  const photoPreview = document.getElementById('photoPreview');
+  const retakeBtn = document.getElementById('retakeBtn');
+  const aiOverlay = document.getElementById('aiOverlay');
+  const aiResultText = document.getElementById('aiResultText');
+  const aiSubText = document.getElementById('aiSubText');
+  const saveBtn = document.getElementById('saveBtn');
+
+  cameraTapZone.addEventListener('click', () => cameraInput.click());
+  retakeBtn.addEventListener('click', () => cameraInput.click());
+
+  cameraInput.addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const base64DataUrl = await komprimiereBild(file, 800, 0.75);
+    const base64Clean = base64DataUrl.split(',')[1];
+
+    photoPreview.src = base64DataUrl;
+    photoPreview.style.display = 'block';
+    cameraPlaceholder.style.display = 'none';
+    retakeBtn.style.display = 'inline-flex';
+    aiOverlay.style.display = 'block';
+    aiResultText.innerText = "KI misst Füllhöhe...";
+    aiSubText.innerText = "Bitte kurz warten";
+
+    const geschaetztesKg = await schaetzeGewichtPerKI(base64Clean);
+    if (geschaetztesKg === null) {
+      aiResultText.innerText = "KI-Schätzung nicht möglich";
+      aiSubText.innerText = "Bitte Gewicht selbst eintragen";
+      return;
+    }
+    const targetSpit = document.getElementById('photoTargetSpit').value;
+
+    if (targetSpit === 'haehnchen1') {
+      document.getElementById('abfallH1').value = geschaetztesKg.toFixed(1);
+    } else if (targetSpit === 'haehnchen2') {
+      document.getElementById('abfallH2').value = geschaetztesKg.toFixed(1);
+    } else {
+      document.getElementById('abfallK').value = geschaetztesKg.toFixed(1);
+    }
+
+    berechneAlles();
+    aiResultText.innerText = `Geschätzt: ~${fmtKg(geschaetztesKg)}`;
+    aiSubText.innerText = "Wert wurde beim gewählten Spieß eingetragen";
+  });
+
+  async function schaetzeGewichtPerKI(base64Image) {
+    try {
+      const user = auth.currentUser;
+      if (!user) throw new Error('Nicht angemeldet');
+      const idToken = await user.getIdToken();
+      const response = await fetch(KI_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${idToken}` },
+        body: JSON.stringify({ image: base64Image })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      const kg = parseFloat(data.kg);
+      return (isFinite(kg) && kg >= 0) ? kg : null;
+    } catch (err) {
+      console.error("KI Fehler:", err);
+      return null;
+    }
+  }
+
+  function komprimiereBild(file, maxWidth, quality) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, maxWidth / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  saveBtn.addEventListener('click', async () => {
+    const targetDate = dateInput.value;
+    const startH1 = parseFloat(document.getElementById('startH1').value) || 0;
+    const ekH1 = parseFloat(document.getElementById('ekH1').value) || 0;
+    const abfallH1 = parseFloat(document.getElementById('abfallH1').value) || 0;
+
+    const startH2 = parseFloat(document.getElementById('startH2').value) || 0;
+    const ekH2 = parseFloat(document.getElementById('ekH2').value) || 0;
+    const abfallH2 = parseFloat(document.getElementById('abfallH2').value) || 0;
+
+    const startK = parseFloat(document.getElementById('startK').value) || 0;
+    const ekK = parseFloat(document.getElementById('ekK').value) || 0;
+    const abfallK = parseFloat(document.getElementById('abfallK').value) || 0;
+
+    const calc = berechneAlles();
+    const haehnchenKg = +(abfallH1 + abfallH2).toFixed(1);
+    const abfallKg = +(abfallH1 + abfallH2 + abfallK).toFixed(1);
+    const monatKey = targetDate.substring(0, 7);
+
+    const eintrag = {
+      datum: targetDate,
+      monat: monatKey,
+      startH1, ekH1, abfallH1, lossH1: calc.lossH1,
+      startH2, ekH2, abfallH2, lossH2: calc.lossH2,
+      startK, ekK, abfallK, lossK: calc.lossK,
+      haehnchenKg,
+      kalbKg: +abfallK.toFixed(1),
+      abfallKg,
+      verlustEuro: calc.totalLoss,
+      timestamp: Date.now()
+    };
+
+    saveBtn.disabled = true;
+    saveBtn.innerText = "Speichert...";
+
+    try {
+      await setDoc(doc(db, "warenkontrolle", targetDate), eintrag);
+      await loadMonthlyAccounting();
+
+      saveBtn.innerText = "Gespeichert ✓";
+      setTimeout(() => {
+        saveBtn.disabled = false;
+        saveBtn.innerText = "Tagesdaten speichern";
+      }, 1800);
+    } catch (err) {
+      console.error(err);
+      alert("Fehler beim Speichern in der Datenbank.");
+      saveBtn.disabled = false;
+      saveBtn.innerText = "Tagesdaten speichern";
+    }
+  });
+
+  let currentMonthEntries = [];
+
+  async function loadMonthlyAccounting() {
+    const sel = document.getElementById('monthSelect');
+    const monthKey = sel.value;
+    currentMonthEntries = [];
+
+    try {
+      const q = query(collection(db, "warenkontrolle"), where("monat", "==", monthKey));
+      const snap = await getDocs(q);
+      snap.forEach(d => currentMonthEntries.push(d.data()));
+    } catch (e) {
+      console.error(e);
+    }
+
+    currentMonthEntries.sort((a, b) => b.datum.localeCompare(a.datum));
+
+    let summeHaehnchenKg = 0;
+    let summeKalbKg = 0;
+    let summeKg = 0;
+    let summeEuro = 0;
+    const historyList = document.getElementById('historyList');
+    historyList.innerHTML = "";
+
+    if (currentMonthEntries.length === 0) {
+      historyList.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding: 16px; font-size: 0.84rem;">Keine Einträge in diesem Monat.</div>';
+    }
+
+    currentMonthEntries.forEach(item => {
+      const h1 = Number(item.abfallH1 || 0);
+      const h2 = Number(item.abfallH2 || 0);
+      const k = Number(item.abfallK || 0);
+      const hGesamt = Number(item.haehnchenKg ?? (h1 + h2));
+      const tagesKg = Number(item.abfallKg ?? (h1 + h2 + k));
+      const tagesEuro = Number(item.verlustEuro || 0);
+
+      summeHaehnchenKg += hGesamt;
+      summeKalbKg += k;
+      summeKg += tagesKg;
+      summeEuro += tagesEuro;
+
+      const schoenesDatum = item.datum.split('-').reverse().join('.');
+      const zeile = document.createElement('div');
+      zeile.className = 'history-item';
+      zeile.onclick = () => {
+        onDateChanged(item.datum);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      zeile.innerHTML = `
+        <div class="history-top">
+          <span>${schoenesDatum}</span>
+          <span style="color:var(--primary);">${fmtKg(tagesKg)} · ${fmtEur(tagesEuro)}</span>
+        </div>
+        <div class="history-sub">
+          Hähnchen 1: ${fmtKg(h1)} &nbsp;|&nbsp; Hähnchen 2: ${fmtKg(h2)} &nbsp;|&nbsp; Kalb: ${fmtKg(k)}
+        </div>
+      `;
+      historyList.appendChild(zeile);
+    });
+
+    document.getElementById('monthHaehnchenKg').innerText = fmtKg(summeHaehnchenKg);
+    document.getElementById('monthKalbKg').innerText = fmtKg(summeKalbKg);
+    document.getElementById('monthWasteKg').innerText = fmtKg(summeKg);
+    document.getElementById('monthDaysCount').innerText = currentMonthEntries.length + (currentMonthEntries.length === 1 ? ' Tag' : ' Tage');
+    document.getElementById('monthLossEuro').innerText = fmtEur(summeEuro);
+  }
+  window.loadMonthlyAccounting = loadMonthlyAccounting;
+
+  function openSumUpReport() {
+    const sel = document.getElementById('monthSelect');
+    const monthLabel = sel.options[sel.selectedIndex].text;
+
+    let totalH1 = 0, totalH2 = 0, totalK = 0, totalKg = 0, totalEuro = 0;
+    let rowsHtml = '';
+
+    if (currentMonthEntries.length === 0) {
+      rowsHtml = `<tr><td colspan="6" style="text-align:center; padding: 24px; color:#64748b;">Keine Abfalldaten für diesen Monat vorhanden.</td></tr>`;
+    } else {
+      currentMonthEntries.forEach((e, idx) => {
+        const h1 = Number(e.abfallH1 || 0);
+        const h2 = Number(e.abfallH2 || 0);
+        const k = Number(e.abfallK || 0);
+        const dayKg = Number(e.abfallKg ?? (h1 + h2 + k));
+        const dayEuro = Number(e.verlustEuro || 0);
+
+        totalH1 += h1;
+        totalH2 += h2;
+        totalK += k;
+        totalKg += dayKg;
+        totalEuro += dayEuro;
+
+        const bg = (idx % 2 === 1) ? '#f8fafc' : '#ffffff';
+        const dateParts = (e.datum || '').split('-');
+        const niceDate = dateParts.length === 3 ? `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}` : e.datum;
+
+        rowsHtml += `
+          <tr style="background:${bg};">
+            <td style="font-weight: 600;">${niceDate}</td>
+            <td class="right">${fmtKg(h1)}</td>
+            <td class="right">${fmtKg(h2)}</td>
+            <td class="right">${fmtKg(k)}</td>
+            <td class="right" style="font-weight: 700;">${fmtKg(dayKg)}</td>
+            <td class="right" style="font-weight: 700; color: #9e1c1c;">${fmtEur(dayEuro)}</td>
+          </tr>
+        `;
+      });
+    }
+
+    const totalHaehnchenKg = totalH1 + totalH2;
+
+    const reportHtml = `
+      <div class="sumup-top-bar">
+        <div class="sumup-brand-logo">
+          <span class="sumup-brand-badge">D</span>
+          <span>Döner Grill Imbiss</span>
+        </div>
+        <div style="color:#64748b; font-size:11px;">Erstellt am: ${new Date().toLocaleDateString('de-DE')}</div>
+      </div>
+
+      <div class="sumup-h1">Waren &amp; Abfallbericht (${monthLabel})</div>
+
+      <div class="sumup-address-row">
+        <div>
+          <strong>Döner Grill Imbiss</strong><br>
+          Kenan Yücel<br>
+          Frankfurter Str. 2a<br>
+          65611 Brechen DE
+        </div>
+        <div style="text-align: right; color: #334155;">
+          Berichtszeitraum: ${monthLabel}<br>
+          Spieße: 2x Hähnchen + 1x Kalb<br>
+          USt IdNr.: DE317759993
+        </div>
+      </div>
+
+      <div class="sumup-summary-strip">
+        <div class="sumup-card">
+          <div class="sumup-card-title">Hähnchen Müll (Spieß 1 &amp; 2)</div>
+          <div class="sumup-card-value">${fmtKg(totalHaehnchenKg)}</div>
+        </div>
+        <div class="sumup-card">
+          <div class="sumup-card-title">Kalb Müll (Spieß 3)</div>
+          <div class="sumup-card-value">${fmtKg(totalK)}</div>
+        </div>
+        <div class="sumup-card highlight">
+          <div class="sumup-card-title">Geldverlust Gesamt</div>
+          <div class="sumup-card-value">${fmtEur(totalEuro)}</div>
+        </div>
+      </div>
+
+      <div style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">Tagesgenauer Einzelnachweis (3 Spieße)</div>
+      <div style="color: #64748b; font-size: 11.5px; margin-bottom: 12px;">Aufschlüsselung nach Hähnchen Spieß 1, Hähnchen Spieß 2 und Kalb Spieß.</div>
+
+      <table class="sumup-tx-table">
+        <thead>
+          <tr>
+            <th>Datum</th>
+            <th class="right">Hähnchen 1</th>
+            <th class="right">Hähnchen 2</th>
+            <th class="right">Kalb</th>
+            <th class="right">Müll Gesamt</th>
+            <th class="right">Verlust (€)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+        <tfoot>
+          <tr style="border-top: 2px solid #0f172a; font-weight: 800; background: #f8fafc;">
+            <td style="padding: 10px 6px;">MONATSSUMME</td>
+            <td class="right" style="padding: 10px 6px;">${fmtKg(totalH1)}</td>
+            <td class="right" style="padding: 10px 6px;">${fmtKg(totalH2)}</td>
+            <td class="right" style="padding: 10px 6px;">${fmtKg(totalK)}</td>
+            <td class="right" style="padding: 10px 6px;">${fmtKg(totalKg)}</td>
+            <td class="right" style="padding: 10px 6px; color: #9e1c1c;">${fmtEur(totalEuro)}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div style="margin-top: 32px; padding-top: 12px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; color: #64748b; font-size: 10px;">
+        <span>Döner Grill Imbiss · Frankfurter Str. 2a, 65611 Brechen</span>
+        <span>Seite 1 von 1</span>
+      </div>
+    `;
+
+    document.getElementById('reportToolbarTitle').innerText = `Waren & Abfallbericht (${monthLabel})`;
+    document.getElementById('reportPrintArea').innerHTML = reportHtml;
+    document.getElementById('reportOverlay').style.display = 'block';
+  }
+  window.openSumUpReport = openSumUpReport;
+
+  function closeSumUpReport() {
+    document.getElementById('reportOverlay').style.display = 'none';
+  }
+  window.closeSumUpReport = closeSumUpReport;
+
+  function downloadRealPdf() {
+    const element = document.getElementById('reportPrintArea');
+    const opt = {
+      margin: [10, 8, 10, 8],
+      filename: `Abfallbericht_Doener_Grill.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(element).save();
+  }
+  window.downloadRealPdf = downloadRealPdf;
+
+  applyDefaultsForDate(todayKey);
+  berechneAlles();
+
+  const loginOverlay = document.getElementById('loginOverlay');
+  let datenGeladen = false;
+  onAuthStateChanged(auth, (user) => {
+    loginOverlay.classList.toggle('show', !user);
+    if (user && !datenGeladen) {
+      datenGeladen = true;
+      onDateChanged();
+      loadMonthlyAccounting();
+    }
+  });
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('loginErr');
+    err.style.display = 'none';
+    try {
+      await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPw').value);
+    } catch (ex) {
+      console.error(ex);
+      err.style.display = 'block';
+    }
+  });
+</script>
+
+</body>
+</html>

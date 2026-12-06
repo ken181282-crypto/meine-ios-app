@@ -1,0 +1,3787 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Admin · Döner Grill Imbiss</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<style>
+    :root {
+        --primary: #1c1c1e;
+        --primary-dark: #000000;
+        --bg: #f1f5f9;
+        --card-bg: #ffffff;
+        --surface: #f8fafc;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --success: #15803d;
+        --danger: #48484a;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-color: var(--bg);
+        color: var(--text-main);
+        padding: 14px 14px 96px 14px;
+        max-width: 520px;
+        margin: 0 auto;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.45;
+    }
+
+    /* HEADER */
+    header {
+        background: #0f172a;
+        color: #ffffff;
+        padding: 18px 20px;
+        border-radius: 16px;
+        margin-bottom: 14px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    .header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .header-title {
+        font-size: 1.12rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin: 0;
+        color: #ffffff;
+    }
+
+    .header-sub {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        margin-top: 2px;
+        font-weight: 500;
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .menu-burger-btn {
+        display: none;
+        position: relative;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #f8fafc;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .menu-burger-btn:active {
+        transform: scale(0.96);
+        background: rgba(255, 255, 255, 0.18);
+    }
+
+    .menu-burger-btn svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+    }
+
+    .burger-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #16a34a;
+        color: #ffffff;
+        font-size: 0.68rem;
+        font-weight: 800;
+        min-width: 19px;
+        height: 19px;
+        padding: 0 5px;
+        border-radius: 999px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #0f172a;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .logout-btn {
+        display: none;
+        background: rgba(255, 255, 255, 0.08);
+        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        padding: 8px 12px;
+        border-radius: 10px;
+        margin-top: 14px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.8rem;
+        width: 100%;
+        font-family: inherit;
+    }
+
+    /* CARDS */
+    .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .section-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        gap: 12px;
+    }
+
+    .section-heading {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: var(--text-main);
+        letter-spacing: -0.01em;
+        margin: 0;
+    }
+
+    .section-desc {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    /* LOGIN BOX */
+    #loginBox {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 24px 20px;
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    #loginBox input {
+        width: 100%;
+        height: 44px;
+        padding: 0 14px;
+        font-size: 0.94rem;
+        font-weight: 600;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: #ffffff;
+        color: var(--text-main);
+        margin-bottom: 10px;
+        font-family: inherit;
+    }
+
+    #loginBox input:focus {
+        outline: none;
+        border-color: #0f172a;
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+    }
+
+    #loginError {
+        color: var(--danger);
+        font-size: 0.8rem;
+        margin-top: 12px;
+        display: none;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    /* BUTTONS */
+    .btn {
+        width: 100%;
+        height: 48px;
+        border: none;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-family: inherit;
+        transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+        transform: scale(0.99);
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+    }
+
+    .btn-dark {
+        background: #0f172a;
+        color: #ffffff;
+    }
+
+    .btn-ghost {
+        background: var(--surface);
+        color: var(--text-main);
+        border: 1px solid var(--border-strong);
+        height: 36px;
+        padding: 0 12px;
+        width: auto;
+        font-size: 0.78rem;
+        border-radius: 10px;
+    }
+
+    .save-btn {
+        position: fixed;
+        bottom: 14px;
+        left: 14px;
+        right: 14px;
+        max-width: 492px;
+        margin: 0 auto;
+        height: 50px;
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 14px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+        z-index: 1000;
+    }
+
+    .save-btn:active {
+        transform: scale(0.99);
+    }
+
+    #adminPanel {
+        display: none;
+    }
+
+    /* KÜCHEN-MONITOR KARTEN-EINSTIEG */
+    .kitchen-launch-card {
+        background: #0f172a;
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+        cursor: pointer;
+        transition: transform 0.12s ease;
+    }
+
+    .kitchen-launch-card:active {
+        transform: scale(0.99);
+    }
+
+    .kitchen-launch-title {
+        font-size: 0.98rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: #ffffff;
+    }
+
+    .kitchen-launch-sub {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        margin-top: 2px;
+        line-height: 1.35;
+    }
+
+    .kitchen-open-pill {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .kitchen-open-pill.has-open {
+        background: #16a34a;
+        border-color: #16a34a;
+    }
+
+    /* STATUS ROWS & SWITCHES */
+    .control-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 8px;
+        gap: 12px;
+    }
+
+    .control-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .control-label {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .control-sub {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    .status-textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        font-size: 0.88rem;
+        font-weight: 500;
+        font-family: inherit;
+        background: #ffffff;
+        color: var(--text-main);
+        display: none;
+        resize: vertical;
+        min-height: 68px;
+        margin-top: 10px;
+    }
+
+    .status-textarea:focus {
+        outline: none;
+        border-color: #0f172a;
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .switch {
+        position: relative;
+        width: 46px;
+        height: 26px;
+        flex-shrink: 0;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background-color: #cbd5e1;
+        border-radius: 999px;
+        transition: 0.2s;
+    }
+
+    .slider::before {
+        content: "";
+        position: absolute;
+        height: 20px;
+        width: 20px;
+        left: 3px;
+        bottom: 3px;
+        background-color: #ffffff;
+        border-radius: 50%;
+        transition: 0.2s;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    }
+
+    input:checked + .slider {
+        background-color: var(--primary);
+    }
+
+    input:checked + .slider::before {
+        transform: translateX(20px);
+    }
+
+    input.vacation-toggle:checked + .slider {
+        background-color: var(--warning);
+    }
+
+    input.info-toggle:checked + .slider {
+        background-color: var(--info);
+    }
+
+    /* MENU CATEGORY HEADERS */
+    .category-header {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        margin: 18px 0 8px 0;
+    }
+
+    .category-header:first-of-type {
+        margin-top: 4px;
+    }
+
+    /* DRAWER / MODAL FÜR HAMBURGER-MENÜ */
+    .admin-modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 2500;
+        justify-content: center;
+        align-items: flex-end;
+    }
+
+    .admin-modal-overlay.active {
+        display: flex;
+    }
+
+    .admin-modal-content {
+        background: var(--bg);
+        width: 100%;
+        max-width: 520px;
+        border-radius: 20px 20px 0 0;
+        padding: 20px 14px calc(28px + env(safe-area-inset-bottom, 0px)) 14px;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
+        max-height: 88vh;
+        overflow-y: auto;
+    }
+
+    .admin-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        padding: 0 4px;
+    }
+
+    .admin-modal-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--text-main);
+        letter-spacing: -0.01em;
+    }
+
+    .admin-close-btn {
+        background: #e2e8f0;
+        border: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-main);
+        cursor: pointer;
+    }
+
+    .orders-badge {
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        color: var(--text-main);
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .order-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-top: 8px;
+        font-size: 0.85rem;
+    }
+
+    .order-card-top {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: var(--text-main);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .order-card-items {
+        color: var(--text-muted);
+        line-height: 1.45;
+        font-size: 0.82rem;
+        white-space: pre-line;
+    }
+
+    .month-select {
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        font-size: 0.85rem;
+        font-weight: 600;
+        background: var(--surface);
+        color: var(--text-main);
+        font-family: inherit;
+    }
+
+    .tax-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 6px;
+        background: var(--surface);
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        font-size: 0.84rem;
+        margin-bottom: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tax-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 3px 0;
+    }
+
+    .tax-row.divider {
+        border-top: 1px dashed var(--border-strong);
+        padding-top: 8px;
+        margin-top: 4px;
+    }
+
+    .tax-row.total {
+        border-top: 1.5px solid var(--text-main);
+        padding-top: 8px;
+        margin-top: 4px;
+        font-weight: 800;
+        font-size: 0.95rem;
+    }
+
+    .acc-btn-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .acc-btn {
+        height: 42px;
+        padding: 0 12px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        border: 1px solid var(--border-strong);
+        background: #ffffff;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-family: inherit;
+    }
+
+    .acc-btn:active {
+        transform: scale(0.99);
+    }
+
+    /* TOAST */
+    .admin-toast {
+        position: fixed;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-20px);
+        background: #0f172a;
+        color: #ffffff;
+        padding: 12px 20px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+        z-index: 4000;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .admin-toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    /* ZAHLUNGSBERICHT OVERLAY */
+    #reportOverlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #cbd5e1;
+        z-index: 3500;
+        overflow-y: auto;
+        padding: calc(12px + env(safe-area-inset-top, 0px)) 10px 40px 10px;
+    }
+
+    .report-toolbar {
+        max-width: 860px;
+        margin: 0 auto 14px auto;
+        background: #0f172a;
+        color: #ffffff;
+        padding: 12px 16px;
+        border-radius: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        position: sticky;
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        z-index: 3510;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+
+    .report-toolbar-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .report-toolbar button {
+        border: none;
+        padding: 9px 14px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.82rem;
+        cursor: pointer;
+        flex: 1;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-family: inherit;
+    }
+
+    .btn-pdf-download { background: var(--primary); color: #ffffff; }
+    .btn-pdf-print { background: #334155; color: #ffffff; }
+    .btn-pdf-close { background: #475569; color: #ffffff; flex: 0 0 auto !important; }
+
+    .sumup-page {
+        max-width: 860px;
+        margin: 0 auto;
+        background: #ffffff;
+        color: #0f172a;
+        padding: 36px 32px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border-radius: 4px;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .sumup-top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+    }
+
+    .sumup-brand-logo {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .sumup-brand-badge {
+        background: var(--primary);
+        color: #ffffff;
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .sumup-h1 {
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        letter-spacing: -0.02em;
+    }
+
+    .sumup-address-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .sumup-address-right { text-align: right; color: #334155; }
+    .sumup-meta-table { margin-bottom: 24px; font-size: 12px; }
+    .sumup-meta-table td { padding: 3px 20px 3px 0; }
+    .sumup-meta-table td.label { color: #64748b; }
+    .sumup-meta-table td.val { font-weight: 700; }
+
+    .sumup-summary-strip {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-bottom: 28px;
+    }
+
+    .sumup-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 12px 10px;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 118px;
+    }
+
+    .sumup-card.highlight { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+    .sumup-card-title { font-size: 11px; font-weight: 700; color: #475569; line-height: 1.3; margin-bottom: 6px; }
+    .sumup-card.highlight .sumup-card-title { color: #f8fafc; }
+    .sumup-card-sub { font-size: 9.5px; color: #64748b; line-height: 1.35; margin-bottom: 12px; }
+    .sumup-card.highlight .sumup-card-sub { color: #cbd5e1; }
+    .sumup-card-value { font-size: 15px; font-weight: 800; margin-top: auto; }
+    .sumup-section-head { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+    .sumup-section-desc { color: #64748b; font-size: 11px; margin-bottom: 12px; }
+
+    table.sumup-tx-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    table.sumup-tx-table th {
+        border-top: 1.5px solid #0f172a;
+        border-bottom: 1px solid #cbd5e1;
+        padding: 8px 6px;
+        text-align: left;
+        font-weight: 700;
+        color: #0f172a;
+    }
+    table.sumup-tx-table th.right { text-align: right; }
+
+    .sumup-footer-note {
+        margin-top: 28px;
+        padding-top: 10px;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        color: #64748b;
+        font-size: 10px;
+    }
+
+    @media (max-width: 680px) {
+        .sumup-page { padding: 20px 14px; }
+        .sumup-summary-strip { grid-template-columns: 1fr 1fr; }
+        .sumup-card.highlight { grid-column: span 2; }
+        .sumup-table-wrap { overflow-x: auto; }
+    }
+
+    @media print {
+        body > *:not(#reportOverlay) { display: none !important; }
+        body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+        #reportOverlay { display: block !important; position: static !important; background: #ffffff !important; padding: 0 !important; overflow: visible !important; }
+        .report-toolbar { display: none !important; }
+        .sumup-page { box-shadow: none !important; max-width: 100% !important; padding: 10mm 8mm !important; }
+        .sumup-summary-strip { grid-template-columns: repeat(5, 1fr) !important; }
+        .sumup-card.highlight { grid-column: span 1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .sumup-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    /* KÜCHEN-MONITOR (LIVE-DISPLAY IM EINHEITLICHEN FINTECH-STIL) */
+    #kitchenOverlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background-color: var(--bg);
+        color: var(--text-main);
+        z-index: 3200;
+        overflow-y: auto;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(40px + env(safe-area-inset-bottom, 0px)) 14px;
+    }
+
+    .kds-container {
+        max-width: 920px;
+        margin: 0 auto;
+    }
+
+    .kds-header {
+        background: #0f172a;
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: sticky;
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        z-index: 3210;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+    }
+
+    .kds-title-block {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .kds-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .live-dot {
+        width: 9px;
+        height: 9px;
+        background: #22c55e;
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+        animation: pulseLive 1.8s infinite;
+        flex-shrink: 0;
+    }
+
+    @keyframes pulseLive {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.55; transform: scale(1.12); }
+    }
+
+    .kds-title {
+        font-size: 1.08rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+    }
+
+    .kds-sub {
+        font-size: 0.76rem;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+
+    .kds-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .kds-btn {
+        background: rgba(255, 255, 255, 0.1);
+        color: #f8fafc;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 10px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-family: inherit;
+        transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .kds-btn:active {
+        transform: scale(0.97);
+    }
+
+    .kds-btn.sound-on {
+        background: rgba(34, 197, 94, 0.18);
+        border-color: rgba(74, 222, 128, 0.45);
+        color: #86efac;
+    }
+
+    .kds-btn.sound-off {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.16);
+        color: #94a3b8;
+    }
+
+    .kds-btn.close-btn {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+    }
+
+    /* SEGMENTED CONTROL TABS */
+    .kds-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        background: #e2e8f0;
+        padding: 4px;
+        border-radius: 12px;
+        margin-bottom: 14px;
+    }
+
+    .kds-tab {
+        background: transparent;
+        color: var(--text-muted);
+        border: none;
+        height: 40px;
+        border-radius: 9px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+        font-family: inherit;
+        font-variant-numeric: tabular-nums;
+        transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kds-tab.active {
+        background: #ffffff;
+        color: var(--text-main);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .kds-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 14px;
+    }
+
+    .kds-card {
+        background: var(--card-bg);
+        color: var(--text-main);
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .kds-card.new-flash {
+        border: 2px solid #16a34a;
+        box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.12);
+        animation: flashBorder 1s ease-in-out 4;
+    }
+
+    @keyframes flashBorder {
+        0%, 100% { border-color: #16a34a; }
+        50% { border-color: var(--primary); }
+    }
+
+    .kds-card.done-card {
+        opacity: 0.72;
+        background: var(--surface);
+    }
+
+    .kds-card-head {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .kds-time-wrap {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kds-time-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    .kds-time {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--primary);
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+    }
+
+    .kds-card.done-card .kds-time {
+        color: var(--text-muted);
+    }
+
+    .kds-order-id {
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 6px 11px;
+        border-radius: 999px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .kds-card.done-card .kds-order-id {
+        background: #64748b;
+    }
+
+    .kds-body {
+        padding: 16px;
+        flex-grow: 1;
+    }
+
+    .kds-item-block {
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+        border-bottom: 1px dashed var(--border-strong);
+    }
+
+    .kds-item-block:last-child {
+        padding-bottom: 0;
+        margin-bottom: 0;
+        border-bottom: none;
+    }
+
+    .kds-item-title {
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: var(--text-main);
+        line-height: 1.35;
+    }
+
+    .kds-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .kds-tag {
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: var(--surface);
+        color: #334155;
+        border: 1px solid var(--border);
+    }
+
+    .kds-tag.warn {
+        background: #1c1c1e;
+        color: #ffffff;
+        border-color: #1c1c1e;
+        font-weight: 600;
+    }
+
+    .kds-tag.extra {
+        background: #fffbeb;
+        color: #92400e;
+        border-color: #fde68a;
+        font-weight: 700;
+    }
+
+    .kds-tag.meat {
+        background: #f1f5f9;
+        color: var(--text-main);
+        border-color: var(--border-strong);
+        font-weight: 700;
+    }
+
+    .kds-foot {
+        padding: 12px 16px 16px 16px;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+    }
+
+    .kds-total-line {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .kds-total-line strong {
+        color: var(--text-main);
+        font-weight: 800;
+    }
+
+    .kds-done-btn {
+        width: 100%;
+        height: 44px;
+        border: none;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: var(--success);
+        color: #ffffff;
+        font-family: inherit;
+        transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .kds-done-btn:active {
+        transform: scale(0.99);
+    }
+
+    .kds-done-btn.reopen {
+        background: #ffffff;
+        color: var(--text-main);
+        border: 1px solid var(--border-strong);
+    }
+
+    .kds-empty {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 48px 20px;
+        background: var(--card-bg);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+    }
+
+    .kds-empty-title {
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 4px;
+    }
+
+    .kds-empty-sub {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+    }
+
+    /* =====================================================
+       APPLE-THEME · minimalistisch, elegant, komplett ohne Rot
+       ===================================================== */
+    :root {
+        color-scheme: light;
+        --primary: #1c1c1e;
+        --primary-dark: #000000;
+        --bg: #f2f2f7;
+        --card-bg: #ffffff;
+        --surface: #f2f2f7;
+        --text-main: #1c1c1e;
+        --text-muted: #8e8e93;
+        --border: rgba(60, 60, 67, 0.1);
+        --border-strong: rgba(60, 60, 67, 0.16);
+        --success: #34c759;
+        --danger: #48484a;
+        --warning: #ff9500;
+        --info: #34c759;
+        --fill: rgba(118, 118, 128, 0.12);
+    }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
+        padding: 20px 16px 116px 16px;
+        font-size: 17px;
+        background-color: var(--bg);
+        color: var(--text-main);
+    }
+    button, select, input, textarea { font-family: inherit; }
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #1c1c1e; outline-offset: 2px; }
+
+    /* Minimalistischer iOS Large-Title Header */
+    header {
+        background: transparent;
+        color: var(--text-main);
+        padding: 8px 4px 18px 4px;
+        border-radius: 0;
+        box-shadow: none;
+        margin-bottom: 4px;
+    }
+    .header-title {
+        font-size: 2.1rem;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 1.08;
+        color: var(--text-main);
+    }
+    .header-sub {
+        font-size: 0.9375rem;
+        color: var(--text-muted);
+        margin-top: 5px;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+    }
+    .menu-burger-btn {
+        background: #ffffff;
+        border: none;
+        color: var(--text-main);
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .menu-burger-btn:active { background: #e5e5ea; transform: scale(0.95); }
+    .burger-badge {
+        background: #1c1c1e;
+        color: #ffffff;
+        border: 2px solid var(--bg);
+        font-weight: 700;
+    }
+    .logout-btn {
+        background: var(--fill);
+        border: none;
+        color: #636366;
+        padding: 6px 14px;
+        margin-top: 12px;
+        width: auto;
+        border-radius: 999px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        text-align: center;
+        display: none;
+    }
+    .logout-btn:active { background: rgba(118, 118, 128, 0.2); }
+
+    /* Karten im ruhigen Apple-Settings-Look */
+    .card {
+        border: none;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        border-radius: 18px;
+        padding: 18px 18px 16px 18px;
+        margin-bottom: 14px;
+    }
+    .section-top { margin-bottom: 12px; }
+    .section-heading {
+        font-size: 1.0625rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: var(--text-main);
+    }
+    .section-desc {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    #loginBox {
+        border: none;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        border-radius: 18px;
+        padding: 24px 18px;
+    }
+    #loginBox input {
+        height: 50px;
+        font-size: 1rem;
+        font-weight: 400;
+        border: none;
+        background: var(--fill);
+        border-radius: 12px;
+        margin-bottom: 10px;
+    }
+    #loginBox input:focus { outline: none; border: none; box-shadow: 0 0 0 2px #1c1c1e; }
+    #loginBox .btn { margin-top: 8px; }
+
+    /* Buttons: mattes Apple-Graphit statt Rot */
+    .btn {
+        height: 52px;
+        border-radius: 14px;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+    }
+    .btn-primary {
+        background: #1c1c1e;
+        color: #ffffff;
+    }
+    .btn-primary:active { background: #000000; }
+    .btn-dark { background: var(--fill); color: var(--text-main); }
+    .btn-ghost {
+        background: var(--fill);
+        border: none;
+        color: var(--text-main);
+        font-size: 0.875rem;
+        font-weight: 500;
+        height: 36px;
+        border-radius: 999px;
+        padding: 0 14px;
+    }
+    .save-btn {
+        border-radius: 999px;
+        height: 54px;
+        background: rgba(28, 28, 30, 0.92);
+        backdrop-filter: saturate(180%) blur(18px);
+        -webkit-backdrop-filter: saturate(180%) blur(18px);
+        color: #ffffff;
+        font-size: 1.02rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .save-btn:active { background: #000000; }
+
+    /* Küchen-Monitor Karte */
+    .kitchen-launch-card {
+        background: var(--card-bg);
+        color: var(--text-main);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        border-radius: 18px;
+        padding: 18px;
+        margin-bottom: 14px;
+    }
+    .kitchen-launch-title { color: var(--text-main); font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.015em; }
+    .kitchen-launch-sub { color: var(--text-muted); font-size: 0.8125rem; margin-top: 2px; }
+    .kitchen-open-pill {
+        background: var(--fill);
+        border: none;
+        color: var(--text-main);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        padding: 7px 13px;
+    }
+    .kitchen-open-pill.has-open { background: #1c1c1e; color: #ffffff; }
+
+    /* Listen-Zeilen & iOS-Schalter */
+    .control-row {
+        background: transparent;
+        border: none;
+        border-bottom: 0.5px solid var(--border-strong);
+        border-radius: 0;
+        padding: 13px 0;
+        margin-bottom: 0;
+    }
+    .control-row:last-child { border-bottom: none; padding-bottom: 4px; }
+    .control-label { font-size: 1rem; font-weight: 400; color: var(--text-main); letter-spacing: -0.01em; }
+    .control-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .status-textarea {
+        border: none;
+        background: var(--fill);
+        border-radius: 12px;
+        font-size: 0.95rem;
+        padding: 12px 14px;
+        color: var(--text-main);
+    }
+    .status-textarea:focus { outline: none; box-shadow: 0 0 0 2px #1c1c1e; }
+
+    .switch { width: 51px; height: 31px; }
+    .slider { background-color: rgba(120, 120, 128, 0.28); }
+    .slider::before {
+        height: 27px;
+        width: 27px;
+        left: 2px;
+        bottom: 2px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+    }
+    /* Ausverkauft-Schalter in elegantem Graphit */
+    input:checked + .slider { background-color: #1c1c1e; }
+    input:checked + .slider::before { transform: translateX(20px); }
+    /* Urlaub in sanftem Apple-Amber */
+    input.vacation-toggle:checked + .slider { background-color: #ff9500; }
+    /* Info & Automatik in echtem iOS-Grün */
+    input.info-toggle:checked + .slider { background-color: #34c759; }
+
+    .category-header {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        margin: 22px 0 6px 0;
+    }
+
+    /* Modals & Sheets */
+    .admin-modal-overlay { background: rgba(0, 0, 0, 0.32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .admin-modal-content { border-radius: 28px 28px 0 0; padding: 22px 16px calc(28px + env(safe-area-inset-bottom, 0px)) 16px; box-shadow: none; }
+    .admin-modal-title { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.025em; }
+    .admin-close-btn { background: var(--fill); width: 32px; height: 32px; font-size: 13px; color: var(--text-muted); }
+    .orders-badge { background: var(--fill); border: none; font-weight: 600; font-size: 0.8125rem; padding: 5px 11px; }
+    .order-card { background: var(--surface); border: none; border-radius: 12px; font-size: 0.9375rem; }
+    .order-card-items { font-size: 0.875rem; }
+    .month-select { height: 40px; border: none; background: var(--fill); border-radius: 10px; font-size: 0.9375rem; font-weight: 500; }
+    .tax-grid { background: var(--surface); border: none; border-radius: 12px; font-size: 0.9375rem; }
+    .tax-row.divider { border-top: 0.5px solid var(--border-strong); }
+    .tax-row.total { border-top: 0.5px solid var(--text-main); font-weight: 700; font-size: 1.0625rem; }
+    .acc-btn { height: 46px; border: none; background: var(--fill); border-radius: 12px; font-size: 0.9375rem; font-weight: 500; }
+    .admin-toast { background: rgba(28, 28, 30, 0.94); font-weight: 500; font-size: 0.9375rem; }
+
+    /* Küchen-Monitor & Bericht im kompakten, ruhigen Apple-Look */
+    .kds-header {
+        background: #1c1c1e;
+        border-radius: 18px;
+        padding: 13px 16px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+    .kds-tabs {
+        background: rgba(118, 118, 128, 0.14);
+        border-radius: 12px;
+        padding: 3px;
+        margin-bottom: 12px;
+    }
+    .kds-tab { height: 36px; font-size: 0.85rem; font-weight: 600; border-radius: 9px; }
+    .kds-grid { gap: 12px; }
+    .kds-card {
+        border-radius: 18px;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    .kds-card.prep-due {
+        box-shadow: 0 0 0 2px #f59e0b, 0 4px 14px rgba(245, 158, 11, 0.16);
+    }
+    .kds-card-head {
+        background: #ffffff;
+        border-bottom: 0.5px solid var(--border-strong);
+        padding: 11px 14px;
+    }
+    .kds-time-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .kds-time {
+        font-size: 1.12rem;
+        font-weight: 700;
+        color: #1c1c1e;
+        letter-spacing: -0.02em;
+    }
+    .kds-countdown {
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--fill);
+        color: #636366;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .kds-countdown.soon {
+        background: #fef3c7;
+        color: #b45309;
+    }
+    .kds-countdown.now {
+        background: #f59e0b;
+        color: #ffffff;
+    }
+    .kds-order-id {
+        background: var(--fill);
+        color: #1c1c1e;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 4px 10px;
+    }
+    .kds-body { padding: 12px 14px; }
+    .kds-item-block { padding-bottom: 9px; margin-bottom: 9px; }
+    .kds-item-title { font-size: 0.96rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+    .kds-tags { gap: 5px; margin-top: 6px; }
+    .kds-tag {
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 3px 8px;
+        border-radius: 7px;
+        background: var(--fill);
+        color: #3a3a3c;
+        border: none;
+    }
+    .kds-tag.warn {
+        background: #fff7ed;
+        color: #c2410c;
+        border: 1px solid #fdba74;
+        font-weight: 700;
+    }
+    .kds-tag.extra {
+        background: #fefce8;
+        color: #854d0e;
+        border: 1px solid #fde047;
+        font-weight: 600;
+    }
+    .kds-tag.meat {
+        background: rgba(28, 28, 30, 0.08);
+        color: #1c1c1e;
+        border: none;
+        font-weight: 600;
+    }
+    .kds-foot {
+        padding: 10px 14px 12px 14px;
+        background: #ffffff;
+        border-top: 0.5px solid var(--border-strong);
+    }
+    .kds-total-line { font-size: 0.78rem; margin-bottom: 8px; }
+    .kds-done-btn {
+        background: #34c759;
+        color: #ffffff;
+        height: 42px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    .kds-done-btn.reopen {
+        background: var(--fill);
+        color: #1c1c1e;
+        border: none;
+    }
+    .btn-pdf-download { background: #1c1c1e; }
+    .sumup-brand-badge { background: #1c1c1e; }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+    /* =====================================================
+       SUMUP-STIL · dunkler Kopf, Kacheln, helles Blatt, Tab-Leiste
+       ===================================================== */
+    :root {
+        --sx-dark: #1c1c1e;
+        --sx-tile: #2c2c2e;
+        --sx-sheet: #fafaf9;
+        --sx-line: #e4e2de;
+        --sx-muted: #6e6a66;
+        --bg: #fafaf9;
+        --surface: #f3f2ef;
+        --text-main: #1c1c1e;
+        --text-muted: #6e6a66;
+        --border: #e4e2de;
+        --border-strong: #dcd9d4;
+        --fill: rgba(60, 50, 40, 0.07);
+    }
+    html { background: #1c1c1e; }
+    body {
+        background: #1c1c1e;
+        padding: 0;
+        max-width: 520px;
+        margin: 0 auto;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Kopfzeile */
+    header.sx-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: transparent;
+        color: #ffffff;
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+        padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 18px 20px;
+    }
+    .sx-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .sx-logo { width: 46px; height: 46px; border-radius: 12px; background: #ffffff; object-fit: cover; flex-shrink: 0; }
+    .sx-name {
+        font-size: 1.3rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .sx-head-actions { display: none; gap: 10px; flex-shrink: 0; }
+    body.sx-auth .sx-head-actions { display: flex; }
+    .sx-round {
+        position: relative;
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: linear-gradient(#3b3b3d, #2c2c2e);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    .sx-round:active { transform: scale(0.95); }
+    .sx-round svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sx-round .burger-badge { top: -4px; right: -4px; background: #34c759; color: #ffffff; border: 2px solid #1c1c1e; }
+
+    /* Anmeldung */
+    #loginBox {
+        background: #fafaf9;
+        border-radius: 24px;
+        margin: 8px 16px 28px 16px;
+        padding: 26px 20px;
+    }
+
+    /* Kacheln */
+    .sx-tiles {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 6px 20px 26px 20px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .sx-tiles::-webkit-scrollbar { display: none; }
+    .sx-tile {
+        flex: 0 0 auto;
+        width: 150px;
+        height: 128px;
+        border: none;
+        border-radius: 20px;
+        background: var(--sx-tile);
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        font-family: inherit;
+        font-size: 0.98rem;
+        font-weight: 500;
+        line-height: 1.3;
+        text-align: center;
+        cursor: pointer;
+    }
+    .sx-tile:active { background: #3b3b3d; }
+    .sx-tile svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Helles Blatt */
+    .sx-sheet {
+        background: var(--sx-sheet);
+        color: var(--sx-dark);
+        border-radius: 30px 30px 0 0;
+        min-height: calc(100dvh - 250px);
+        padding: 0 0 200px 0;
+    }
+    .sx-tab { display: none; }
+    .sx-tab.active { display: block; }
+
+    .sx-h { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; color: var(--sx-dark); margin: 0; }
+    .sx-h-pad { padding: 28px 22px 10px 22px; }
+
+    /* Vorhandene Karten werden zu flachen Abschnitten mit Haarlinie */
+    .sx-sheet .card {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 28px 22px;
+        margin: 0;
+        border-bottom: 1px solid var(--sx-line);
+    }
+    .sx-sheet .card:last-child { border-bottom: none; }
+    .sx-sheet .section-heading { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; color: var(--sx-dark); }
+    .sx-sheet .section-desc { font-size: 1rem; color: var(--sx-muted); margin-top: 6px; line-height: 1.4; }
+    .sx-sheet .section-top { margin-bottom: 14px; }
+    .sx-sheet .control-label { font-size: 1.05rem; font-weight: 500; }
+    .sx-sheet .control-sub { font-size: 0.88rem; }
+    .sx-sheet .control-row { padding: 16px 0; }
+    .sx-sheet .category-header { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; color: var(--sx-muted); margin: 26px 0 2px 0; }
+
+    /* Küchen-Monitor-Karte (wie das Kartenlesegerät bei SumUp) */
+    .sx-device {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 30px 22px 28px 22px;
+        border-bottom: 1px solid var(--sx-line);
+        cursor: pointer;
+    }
+    .sx-device:active { background: #f3f2ef; }
+    .sx-device-title { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+    .sx-device-sub { color: var(--sx-muted); font-size: 0.95rem; margin-top: 6px; line-height: 1.35; }
+    .sx-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 22px;
+        font-size: 1.3rem;
+        color: var(--sx-muted);
+    }
+    .sx-status::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--sx-muted); }
+    .sx-status.has-open { color: var(--sx-dark); font-weight: 600; }
+    .sx-status.has-open::before { background: #34c759; }
+    .sx-device-art {
+        width: 92px;
+        height: 92px;
+        border-radius: 20px;
+        background: #f0efec;
+        color: #a9a49e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+    .sx-device-art svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Berichte / Wochendiagramm */
+    .sx-block { padding: 28px 22px 30px 22px; }
+    .sx-block-head { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .sx-block-head svg { width: 20px; height: 20px; fill: none; stroke: var(--sx-dark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sx-report-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+    .sx-big { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .sx-pill {
+        border: 1.5px solid var(--sx-line);
+        background: transparent;
+        color: var(--sx-dark);
+        border-radius: 999px;
+        padding: 12px 22px;
+        font-family: inherit;
+        font-size: 1.05rem;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .sx-pill:active { background: #f0efec; }
+    .sx-report-sub { font-size: 1.05rem; margin-top: 8px; color: var(--sx-dark); }
+    .sx-chart { position: relative; height: 210px; margin-top: 26px; }
+    .sx-gl { position: absolute; left: 0; right: 76px; border-top: 1px solid var(--sx-line); }
+    .sx-gl span { position: absolute; right: -76px; top: -12px; width: 70px; text-align: right; font-size: 1.05rem; color: var(--sx-dark); font-variant-numeric: tabular-nums; }
+    .sx-cols { position: absolute; left: 0; right: 76px; top: 0; bottom: 40px; display: flex; justify-content: space-around; align-items: flex-end; }
+    .sx-col { width: 14.28%; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+    .sx-bar { width: 46%; background: var(--sx-dark); border-radius: 8px 8px 0 0; }
+    .sx-days { position: absolute; left: 0; right: 76px; bottom: 0; display: flex; justify-content: space-around; }
+    .sx-day { width: 14.28%; display: flex; justify-content: center; }
+    .sx-day span { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.2rem; color: var(--sx-muted); }
+    .sx-day.today span { background: #ebe9e5; color: var(--sx-dark); font-weight: 600; }
+    .sx-empty { position: absolute; left: 0; right: 76px; top: 38%; text-align: center; color: var(--sx-muted); font-size: 0.95rem; }
+
+    /* Buttons & Eingaben im hellen Blatt */
+    .sx-sheet .btn-dark { background: #1c1c1e; color: #ffffff; border-radius: 999px; height: 54px; }
+    .sx-sheet .btn-ghost { background: transparent; border: 1.5px solid var(--sx-line); color: var(--sx-dark); border-radius: 999px; height: 40px; padding: 0 16px; }
+    .sx-sheet .acc-btn { background: transparent; border: 1.5px solid var(--sx-line); border-radius: 999px; height: 50px; font-size: 0.95rem; font-weight: 500; }
+    .sx-sheet .month-select { background: transparent; border: 1.5px solid var(--sx-line); border-radius: 999px; height: 44px; padding: 0 16px; }
+    .sx-sheet .orders-badge { background: transparent; border: 1.5px solid var(--sx-line); border-radius: 999px; padding: 6px 14px; }
+    .sx-sheet .order-card { background: #ffffff; border: 1px solid var(--sx-line); border-radius: 18px; padding: 14px 16px; margin-top: 10px; }
+    .sx-sheet .tax-grid { background: #f3f2ef; border-radius: 18px; padding: 16px; }
+    .sx-sheet .status-textarea { background: #f3f2ef; }
+
+    /* Tools-Liste */
+    .sx-list { padding: 0 22px; }
+    .sx-row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 0;
+        border: none;
+        border-bottom: 1px solid var(--sx-line);
+        background: transparent;
+        color: var(--sx-dark);
+        font-family: inherit;
+        font-size: 1.1rem;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+    }
+    .sx-row:last-child { border-bottom: none; }
+    .sx-row span { flex: 1; }
+    .sx-row svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .sx-row svg:last-child:not(:first-child) { width: 18px; height: 18px; color: var(--sx-muted); }
+    #logoutBtn { display: flex !important; }
+
+    /* Schwebende Tab-Leiste */
+    .sx-tabbar {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        max-width: 496px;
+        margin: 0 auto;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        z-index: 1200;
+        display: flex;
+        gap: 2px;
+        padding: 6px;
+        border-radius: 999px;
+        background: rgba(250, 250, 249, 0.84);
+        backdrop-filter: saturate(180%) blur(22px);
+        -webkit-backdrop-filter: saturate(180%) blur(22px);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    }
+    .sx-tabbtn {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        border-radius: 999px;
+        padding: 9px 0 8px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        font-family: inherit;
+        font-size: 0.68rem;
+        font-weight: 500;
+        color: var(--sx-dark);
+        cursor: pointer;
+    }
+    .sx-tabbtn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sx-tabbtn.active { background: #e6e4e0; font-weight: 700; }
+    .sx-tabbtn.active svg { stroke-width: 2.3; }
+    .sx-tabbtn.active[data-tab="home"] svg { fill: currentColor; }
+
+    /* Speichern-Button schwebt über der Tab-Leiste, nur wo Einstellungen sind */
+    .save-btn {
+        bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+        left: 16px;
+        right: 16px;
+        max-width: 488px;
+        height: 52px;
+        background: #1c1c1e;
+        border-radius: 999px;
+    }
+    body[data-tab="orders"] .save-btn,
+    body[data-tab="sales"] .save-btn,
+    body[data-tab="tools"] .save-btn { display: none !important; }
+
+    /* Feinschliff */
+    body:not([data-tab="home"]) .sx-tiles { display: none; }
+    body:not([data-tab="home"]) header.sx-header { padding-bottom: 26px; }
+    .sx-sheet .btn-ghost, .sx-sheet .orders-badge { white-space: nowrap; flex-shrink: 0; }
+    .sx-sheet .tax-grid { font-size: 0.9rem; }
+    .sx-sheet .tax-row strong { white-space: nowrap; }
+    #tab-sales .section-top { flex-direction: column; align-items: stretch; gap: 14px; }
+    #tab-sales .month-select { width: 100%; }
+    .sx-sheet { min-height: calc(100dvh - 90px); }
+
+</style>
+</head>
+<body>
+
+<div id="adminToast" class="admin-toast">
+    <span id="adminToastText">Erfolgreich gespeichert!</span>
+</div>
+
+<header class="sx-header">
+    <div class="sx-brand">
+        <img class="sx-logo" src="icon-192.png" alt="">
+        <div class="sx-name">Döner Grill Imbiss</div>
+    </div>
+    <div class="sx-head-actions">
+        <button type="button" class="sx-round" id="menuBurgerBtn" onclick="switchTab('orders')" aria-label="Heutige Bestellungen">
+            <svg viewBox="0 0 24 24"><path d="M6 17.5V11a6 6 0 0 1 12 0v6.5l1.5 1.5h-15z"/><path d="M10 21.5h4"/></svg>
+            <span class="burger-badge" id="burgerOrderBadge">0</span>
+        </button>
+        <button type="button" class="sx-round" onclick="switchTab('tools')" aria-label="Konto &amp; Tools">
+            <svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.8"/><path d="M3.5 20c.4-3.6 3-5.8 6.5-5.8 1 0 1.9.2 2.7.5"/><circle cx="18" cy="17.5" r="2"/><path d="M18 13.8v1M18 20.2v1M14.8 15.6l.9.5M20.3 18.9l.9.5M14.8 19.4l.9-.5M20.3 16.1l.9-.5"/></svg>
+        </button>
+    </div>
+</header>
+
+<div id="loginBox">
+    <div style="margin-bottom: 16px;">
+        <h2 class="section-heading">Anmeldung</h2>
+        <div class="section-desc">Bitte mit deinen Admin-Daten einloggen</div>
+    </div>
+    <input type="email" id="emailInput" placeholder="E-Mail-Adresse" autofocus>
+    <input type="password" id="pwInput" placeholder="Passwort">
+    <button class="btn btn-primary" onclick="login()">Anmelden</button>
+    <div id="loginError">Login fehlgeschlagen. Bitte prüfe E-Mail und Passwort.</div>
+</div>
+
+<div id="adminPanel">
+
+    <!-- SCHNELLZUGRIFF-KACHELN -->
+    <div class="sx-tiles">
+        <button type="button" class="sx-tile" onclick="openKitchenMonitor()">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg><span>Küchen-<br>Monitor</span>
+        </button>
+        <button type="button" class="sx-tile" onclick="switchTab('orders')">
+            <svg viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-3-1.8-2 1.8-2-1.8-2 1.8-2-1.8-3 1.8V4.5a1 1 0 0 1 1-1z"/><path d="M9 8.5h6M9 12h6"/></svg><span>Bestellungen<br>heute</span>
+        </button>
+        <button type="button" class="sx-tile" onclick="switchTab('menu')">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Speisekarte<br>bearbeiten</span>
+        </button>
+        <button type="button" class="sx-tile" onclick="switchTab('sales')">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16.5" y="3.5" width="4" height="16.5" rx="1"/></svg><span>Umsätze &amp;<br>Berichte</span>
+        </button>
+    </div>
+
+    <div class="sx-sheet">
+
+        <!-- HOME -->
+        <section class="sx-tab active" id="tab-home">
+            <div class="sx-device" onclick="openKitchenMonitor()">
+                <div class="sx-device-text">
+                    <div class="sx-device-title">Küchen-Monitor</div>
+                    <div class="sx-device-sub">Live-Bons, Sonderwünsche &amp; Ton-Alarm</div>
+                    <div class="sx-status" id="kitchenLaunchBadge">0 Offen</div>
+                </div>
+                <div class="sx-device-art"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg></div>
+            </div>
+
+
+    <div class="card">
+        <div class="section-top">
+            <div>
+                <h2 class="section-heading">Betriebsstatus &amp; Hinweise</h2>
+                <div class="section-desc">Shop sperren oder Info-Banner einblenden</div>
+            </div>
+        </div>
+
+        <div class="control-row" style="flex-direction: column; align-items: stretch;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <div>
+                    <div class="control-label">Urlaub / Geschlossen</div>
+                    <div class="control-sub">Sperrt Bestellungen im gesamten Shop</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="vacationSwitch" class="vacation-toggle" onchange="toggleVacationInput()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <textarea id="vacationMessage" class="status-textarea" placeholder="Z.B.: Wir machen Urlaub! Am 25.09. sind wir wieder für euch da."></textarea>
+        </div>
+
+        <div class="control-row" style="flex-direction: column; align-items: stretch;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <div>
+                    <div class="control-label">Info-Banner anzeigen</div>
+                    <div class="control-sub">Hinweis oben einblenden, Shop bleibt offen</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="infoSwitch" class="info-toggle" onchange="toggleInfoInput()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <textarea id="infoMessage" class="status-textarea" placeholder="Z.B.: Nur heute: Zu jeder Pizza ein Getränk gratis!"></textarea>
+        </div>
+
+        <div class="control-row">
+            <div>
+                <div class="control-label">Nach Feierabend alles verfügbar</div>
+                <div class="control-sub" id="autoResetSubText">Setzt Ausverkauft-Haken 1 Min. nach Ladenschluss zurück (Di–Fr 19:01, Sa 16:01)</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="autoResetSwitch" class="info-toggle" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    
+            <div class="sx-block">
+                <div class="sx-block-head" onclick="switchTab('sales')">
+                    <h2 class="sx-h">Berichte</h2><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+                </div>
+                <div class="sx-report-top">
+                    <div class="sx-big" id="weekTotal">0,00 €</div>
+                    <button type="button" class="sx-pill" id="weekPill" onclick="toggleWeek()">Diese Woche</button>
+                </div>
+                <div class="sx-report-sub" id="weekRange">Umsätze</div>
+                <div class="sx-chart" id="weekChart"></div>
+            </div>
+        </section>
+
+        <!-- BESTELLUNGEN -->
+        <section class="sx-tab" id="tab-orders">
+
+        <div class="card">
+            <div class="section-top" style="margin-bottom: 8px;">
+                <div>
+                    <h3 class="section-heading">Heutige Bestellungen</h3>
+                    <div class="section-desc">Live-Übersicht der Eingänge</div>
+                </div>
+                <span class="orders-badge" id="todayOrdersCount">0 Heute</span>
+            </div>
+            <div id="todayOrdersList" style="font-size: 0.82rem; color: var(--text-muted);">
+                Lade heutige Bestellungen...
+            </div>
+        </div>
+
+        
+        </section>
+
+        <!-- SPEISEKARTE -->
+        <section class="sx-tab" id="tab-menu">
+
+    <div class="card">
+        <div class="section-top">
+            <div>
+                <h2 class="section-heading">Fleisch-Verfügbarkeit</h2>
+                <div class="section-desc">Aktiver Schalter = Ausverkauft</div>
+            </div>
+        </div>
+
+        <div class="control-row">
+            <div>
+                <div class="control-label">Hähnchenfleisch ausverkauft</div>
+                <div class="control-sub">Sperrt alle Hähnchen-Döner Gerichte</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="meatChickenSwitch" class="meat-soldout-cb" data-meat="Hähnchenfleisch" onchange="onIndividualMeatChange()">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="control-row">
+            <div>
+                <div class="control-label">Steak-Döner Fleisch ausverkauft</div>
+                <div class="control-sub">Sperrt Steak-Döner &amp; Menü: Steak-Döner</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="meatSteakSwitch" class="meat-soldout-cb" data-meat="Steak-Fleisch" onchange="onIndividualMeatChange()">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="control-row">
+            <div>
+                <div class="control-label" style="font-weight: 600;">Dönerfleisch komplett ausverkauft</div>
+                <div class="control-sub">Sperrt alle Gerichte mit Dönerfleisch sofort</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="masterDoenerSwitch" onchange="toggleMasterDoenerSoldOut(this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    
+
+    <div class="card">
+        <div class="section-top">
+            <div>
+                <h2 class="section-heading">Speisekarte</h2>
+                <div class="section-desc">Einzelne Gerichte auf ausverkauft setzen</div>
+            </div>
+            <button type="button" class="btn btn-ghost" onclick="resetAllSoldOut()">Alle verfügbar</button>
+        </div>
+
+        <div id="menuPanel"></div>
+    </div>
+        </section>
+
+        <!-- UMSÄTZE -->
+        <section class="sx-tab" id="tab-sales">
+
+        <div class="card" style="margin-bottom: 0;">
+            <div class="section-top">
+                <div>
+                    <h3 class="section-heading">Monatsabschluss &amp; MwSt.</h3>
+                    <div class="section-desc">Export für Steuerberater</div>
+                </div>
+                <select id="monthSelect" class="month-select" onchange="loadMonthlyAccounting()"></select>
+            </div>
+            <div class="tax-grid" id="monthlyTaxSummary">
+                <div style="color: var(--text-muted);">Lade Monatsdaten...</div>
+            </div>
+            <button type="button" class="btn btn-dark" style="height: 44px; font-size: 0.88rem;" onclick="openSumUpStyleReport()">
+                Zahlungsbericht öffnen / PDF speichern
+            </button>
+            <div class="acc-btn-row">
+                <button type="button" class="acc-btn" onclick="sendMonthlyReportEmail(false)">Per E-Mail senden</button>
+                <button type="button" class="acc-btn" onclick="downloadMonthlyCsv()">CSV-Tabelle</button>
+            </div>
+            <div id="autoReportStatus" style="font-size: 0.76rem; color: var(--success); margin-top: 10px; font-weight: 600; display: none;"></div>
+        </div>
+        </section>
+
+        <!-- TOOLS -->
+        <section class="sx-tab" id="tab-tools">
+            <h2 class="sx-h sx-h-pad">Tools</h2>
+            <div class="sx-list">
+                <button type="button" class="sx-row" onclick="openKitchenMonitor()">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg><span>Küchen-Monitor öffnen</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+                </button>
+                <button type="button" class="sx-row" onclick="switchTab('sales'); setTimeout(openSumUpStyleReport, 50)">
+                    <svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M9 12.5h6M9 16h6"/></svg><span>Zahlungsbericht öffnen</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+                </button>
+                <button type="button" class="sx-row" id="logoutBtn" onclick="logout()">
+                    <svg viewBox="0 0 24 24"><path d="M14 4.5H6.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H14"/><path d="M10 12h10M17 8.5 20.5 12 17 15.5"/></svg><span>Abmelden</span>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- TAB-LEISTE -->
+    <nav class="sx-tabbar" id="sxTabbar">
+        <button type="button" class="sx-tabbtn active" data-tab="home" onclick="switchTab('home')"><svg viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2V20a1 1 0 0 1-1 1H15v-5.5H9V21H4.5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+        <button type="button" class="sx-tabbtn" data-tab="orders" onclick="switchTab('orders')"><svg viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-3-1.8-2 1.8-2-1.8-2 1.8-2-1.8-3 1.8V4.5a1 1 0 0 1 1-1z"/><path d="M9 8.5h6M9 12h6"/></svg><span>Bestellungen</span></button>
+        <button type="button" class="sx-tabbtn" data-tab="menu" onclick="switchTab('menu')"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Speisekarte</span></button>
+        <button type="button" class="sx-tabbtn" data-tab="sales" onclick="switchTab('sales')"><svg viewBox="0 0 24 24"><rect x="3.5" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16.5" y="3.5" width="4" height="16.5" rx="1"/></svg><span>Umsätze</span></button>
+        <button type="button" class="sx-tabbtn" data-tab="tools" onclick="switchTab('tools')"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Tools</span></button>
+    </nav>
+</div>
+
+<!-- VOLLBILD KÜCHEN-MONITOR -->
+<div id="kitchenOverlay">
+    <div class="kds-container">
+        <div class="kds-header">
+            <div class="kds-title-block">
+                <div class="kds-title-wrap">
+                    <span class="live-dot"></span>
+                    <span class="kds-title">Küchen-Monitor</span>
+                </div>
+                <div class="kds-sub">Live-Bestellungen · Döner Grill Imbiss</div>
+            </div>
+            <div class="kds-controls">
+                <button type="button" class="kds-btn sound-on" id="kdsSoundBtn" onclick="toggleKitchenSound()">
+                    <span id="kdsSoundLabel">Ton Aktiv</span>
+                </button>
+                <button type="button" class="kds-btn" onclick="playKitchenBell(true)">
+                    Eingangs-Ton
+                </button>
+                <button type="button" class="kds-btn" onclick="playPrepReminderSound(true)">
+                    10-Min-Ton
+                </button>
+                <button type="button" class="kds-btn close-btn" onclick="closeKitchenMonitor()">
+                    Schließen
+                </button>
+            </div>
+        </div>
+
+        <div class="kds-tabs">
+            <button type="button" class="kds-tab active" id="kdsTabOpen" onclick="setKitchenFilter('open')">Offen (<span id="kdsCountOpen">0</span>)</button>
+            <button type="button" class="kds-tab" id="kdsTabDone" onclick="setKitchenFilter('done')">Erledigt (<span id="kdsCountDone">0</span>)</button>
+        </div>
+
+        <div id="kdsOrdersGrid" class="kds-grid"></div>
+    </div>
+</div>
+
+<!-- VOLLBILD ZAHLUNGSBERICHT -->
+<div id="reportOverlay">
+    <div class="report-toolbar">
+        <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <strong id="reportToolbarTitle" style="font-size:0.9rem;">Zahlungsbericht</strong>
+            <button type="button" class="btn-pdf-close" onclick="closeSumUpReport()">✕ Zurück</button>
+        </div>
+        <div class="report-toolbar-btns">
+            <button type="button" class="btn-pdf-download" id="downloadPdfBtn" onclick="downloadRealPdf()">Als PDF herunterladen / Teilen</button>
+            <button type="button" class="btn-pdf-print" onclick="window.print()">Drucken</button>
+        </div>
+    </div>
+    <div id="reportPrintArea" class="sumup-page"></div>
+</div>
+
+<button class="save-btn" id="saveBtn" style="display:none;" onclick="saveAllSettings()">Einstellungen Speichern</button>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCtJD_5AXQkuTSjUd4ROgVlTVkOpp-toak",
+        authDomain: "doener-grill-imbiss.firebaseapp.com",
+        projectId: "doener-grill-imbiss",
+        storageBucket: "doener-grill-imbiss.firebasestorage.app",
+        messagingSenderId: "446494345975",
+        appId: "1:446494345975:web:729387c07d52802540a1f2",
+        measurementId: "G-9N1GLDNBH7"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    // Sicherheit: Texte aus Bestellungen (vom Kunden-Handy geschrieben) nie als HTML einfügen
+    function escHtml(v) {
+        return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    // Für Werte in onclick="...('WERT')": nur sichere Zeichen durchlassen
+    function safeId(v) { return String(v == null ? '' : v).replace(/[^A-Za-z0-9_-]/g, ''); }
+    function safeStatus(v) { return v === 'completed' ? 'completed' : 'open'; }
+    // Für CSV/Excel: Anführungszeichen verdoppeln und Formeln (=, +, -, @) entschärfen
+    function csvText(v) {
+        let t = String(v == null ? '' : v);
+        if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+        return '"' + t.replace(/"/g, '""') + '"';
+    }
+
+    const menu = [
+        ["Angebote", ["Menü: Steak-Döner", "Menü: Crunchy Chicken", "Menü: XL Burger", "Menü: Kebab im Fladenbrot"]],
+        ["Würstchen", ["Bratwurst mit Brötchen", "Rindswurst mit Brötchen", "Currywurst mit Brötchen", "Currywurst Pommes", "Currywurst Pommes + 1 Brötchen", "Currywurst doppelt + Pommes"]],
+        ["Burger", ["Hamburger", "Cheeseburger", "Hamburger doppelt Fleisch", "Chicken Burger", "XL Burger, 2x125g Patty + Käse", "Crunchy Chik'n Burger + Käse"]],
+        ["Klassiker", ["Pommes", "Hackbraten + Brötchen", "Hackbraten + Pommes", "Chicken Nuggets 6 Stk.", "Chicken Nuggets 6 Stk. + Pommes"]],
+        ["Vegetarisch", ["Döner Vegetarisch", "Falafel Döner", "Veggie Burger"]],
+        ["Kebap / Dürüm / Lahmacun", ["Steak-Döner", "Kebab im Fladenbrot", "Falafel Dürüm", "Dürüm vegetarisch", "Çiğköfte Dürüm", "Kebap Box", "Kebap Teller klein", "Kebap Teller + Pommes und Salat", "Lahmacun Rolle", "Dürüm Rolle"]],
+        ["Pizza", ["Pizza Margherita", "Pizza Salami", "Pizza Peperoniwurst", "Pizza Sucuk", "Pizza Döner", "Pizza Tonno"]],
+        ["Getränke", ["Cola", "Cola Zero", "Fanta", "Mezzo", "Sprite", "Wasser", "Uludağ", "Uludağ Zero", "Ayran"]]
+    ];
+
+    const EMAILJS_PUBLIC_KEY = 'ph99pLGY9PVHxjP8K';
+    const EMAILJS_SERVICE_ID = 'service_o71zti7';
+    const EMAILJS_TEMPLATE_ID = 'template_nmmljre';
+    const ORDER_NOTIFY_EMAIL = 'doener.grill.imbiss@gmail.com';
+
+    if (typeof emailjs !== 'undefined') emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+    let currentMonthOrders = [];
+    let currentMonthStats = null;
+    let unsubscribeOrders = null;
+
+    function pad(n) { return n.toString().padStart(2, '0'); }
+
+    function fmtEur(n) {
+        return (+n || 0).toFixed(2).replace('.', ',') + ' €';
+    }
+
+    function openAdminMenuModal() { switchTab('sales'); }
+
+    function forceCloseAdminMenuModal() {}
+
+    function closeAdminMenuModal(e) {}
+
+    /* ===== SumUp-Stil: Tabs & Wochenumsatz ===== */
+    let weekOffset = 0;
+
+    function switchTab(name) {
+        document.querySelectorAll('.sx-tab').forEach(el => el.classList.toggle('active', el.id === 'tab-' + name));
+        document.querySelectorAll('.sx-tabbtn').forEach(el => el.classList.toggle('active', el.dataset.tab === name));
+        document.body.dataset.tab = name;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        if (name === 'sales' && !currentMonthStats) loadMonthlyAccounting();
+        if (name === 'home') loadWeekChart();
+    }
+
+    function toggleWeek() {
+        weekOffset = weekOffset === 0 ? -1 : 0;
+        document.getElementById('weekPill').innerText = weekOffset === 0 ? 'Diese Woche' : 'Letzte Woche';
+        loadWeekChart();
+    }
+
+    async function loadWeekChart() {
+        const chart = document.getElementById('weekChart');
+        if (!chart) return;
+        const mon = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
+        const now = new Date();
+        const dow = (now.getDay() + 6) % 7;
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow + 7 * weekOffset);
+        const days = [];
+        for (let i = 0; i < 7; i++) days.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+        const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const first = days[0], last = days[6];
+        document.getElementById('weekRange').innerText = `Umsätze ${first.getDate()}. ${mon[first.getMonth()]}–${last.getDate()}. ${mon[last.getMonth()]}`;
+
+        const totals = {};
+        days.forEach(d => totals[key(d)] = 0);
+        try {
+            const snap = await db.collection('orders')
+                .where('date', '>=', key(first))
+                .where('date', '<=', key(last))
+                .get();
+            snap.forEach(doc => {
+                const o = doc.data();
+                if (totals[o.date] !== undefined) totals[o.date] += computeOrderTaxBreakdown(o).total;
+            });
+        } catch (e) {
+            console.error(e);
+        }
+
+        const values = days.map(d => totals[key(d)]);
+        const sum = values.reduce((a, b) => a + b, 0);
+        const max = Math.max(...values);
+        document.getElementById('weekTotal').innerText = fmtEur(sum);
+
+        const steps = [3, 6, 12, 15, 30, 60, 90, 150, 300, 450, 600, 900, 1500, 3000, 6000, 12000];
+        const top = steps.find(s => s >= max) || Math.ceil(max / 3000) * 3000;
+        const lines = [3, 2, 1, 0].map((n, idx) => {
+            const val = top * n / 3;
+            const label = fmtEur(val);
+            return `<div class="sx-gl" style="top:calc((100% - 40px) * ${idx / 3});"><span>${label}</span></div>`;
+        }).join('');
+        const letters = ['M', 'D', 'M', 'D', 'F', 'S', 'S'];
+        const todayKey = key(now);
+        const cols = values.map(v => `<div class="sx-col"><div class="sx-bar" style="height:${top ? (v / top * 100) : 0}%;"></div></div>`).join('');
+        const dayRow = days.map((d, i) => `<div class="sx-day${key(d) === todayKey ? ' today' : ''}"><span>${letters[i]}</span></div>`).join('');
+        chart.innerHTML = `${lines}<div class="sx-cols">${cols}</div><div class="sx-days">${dayRow}</div>${sum === 0 ? '<div class="sx-empty">Keine Daten für diesen Zeitraum</div>' : ''}`;
+    }
+
+    document.body.dataset.tab = 'home';
+
+
+    function initMonthSelector() {
+        const sel = document.getElementById('monthSelect');
+        if (!sel) return;
+        sel.innerHTML = '';
+        const now = new Date();
+        const monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+        for (let i = 0; i < 12; i++) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const mKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+            const label = `${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+            const opt = document.createElement('option');
+            opt.value = mKey;
+            opt.text = label;
+            sel.appendChild(opt);
+        }
+        if (now.getDate() <= 5 && sel.options.length > 1) {
+            sel.selectedIndex = 1;
+        }
+    }
+
+    function computeOrderTaxBreakdown(o) {
+        if (typeof o.gross7 === 'number' && typeof o.gross19 === 'number') {
+            const g7 = o.gross7;
+            const n7 = typeof o.net7 === 'number' ? o.net7 : +(g7 / 1.07).toFixed(2);
+            const t7 = typeof o.tax7 === 'number' ? o.tax7 : +(g7 - n7).toFixed(2);
+            const g19 = o.gross19;
+            const n19 = typeof o.net19 === 'number' ? o.net19 : +(g19 / 1.19).toFixed(2);
+            const t19 = typeof o.tax19 === 'number' ? o.tax19 : +(g19 - n19).toFixed(2);
+            const tip = typeof o.tipAmount === 'number' ? o.tipAmount : 0;
+            const tot = typeof o.totalNum === 'number' ? o.totalNum : +(g7 + g19 + tip).toFixed(2);
+            return { gross7: g7, net7: n7, tax7: t7, gross19: g19, net19: n19, tax19: t19, tip, total: tot };
+        }
+
+        let totalParsed = 0;
+        if (typeof o.total === 'string') {
+            totalParsed = parseFloat(o.total.replace(/[^0-9,.-]/g, '').replace(',', '.')) || 0;
+        }
+        let g19 = 0;
+        const summary = o.itemsSummary || '';
+        const menuMatches = summary.match(/(\d+)x\s+Menü:/g);
+        if (menuMatches) {
+            menuMatches.forEach(m => {
+                const count = parseInt(m, 10) || 1;
+                g19 += 1.75 * count;
+            });
+        }
+        const g7 = Math.max(0, +(totalParsed - g19).toFixed(2));
+        const n7 = +(g7 / 1.07).toFixed(2);
+        const t7 = +(g7 - n7).toFixed(2);
+        const n19 = +(g19 / 1.19).toFixed(2);
+        const t19 = +(g19 - n19).toFixed(2);
+        return { gross7: g7, net7: n7, tax7: t7, gross19: g19, net19: n19, tax19: t19, tip: 0, total: totalParsed };
+    }
+
+    async function fetchOrdersForMonth(monthKey) {
+        const startDate = `${monthKey}-01`;
+        const endDate = `${monthKey}-31`;
+        const snap = await db.collection('orders')
+            .where('date', '>=', startDate)
+            .where('date', '<=', endDate)
+            .get();
+
+        const orders = [];
+        snap.forEach(doc => orders.push(doc.data()));
+        orders.sort((a, b) => {
+            const dComp = (a.date || '').localeCompare(b.date || '');
+            if (dComp !== 0) return dComp;
+            return (a.timeSlot || '').localeCompare(b.timeSlot || '');
+        });
+        return orders;
+    }
+
+    function aggregateMonthOrders(monthKey, monthLabel, orders) {
+        let sumGross7 = 0, sumNet7 = 0, sumTax7 = 0;
+        let sumGross19 = 0, sumNet19 = 0, sumTax19 = 0;
+        let sumTip = 0, sumTotal = 0;
+
+        const enriched = orders.map(o => {
+            const b = computeOrderTaxBreakdown(o);
+            sumGross7 += b.gross7;
+            sumNet7 += b.net7;
+            sumTax7 += b.tax7;
+            sumGross19 += b.gross19;
+            sumNet19 += b.net19;
+            sumTax19 += b.tax19;
+            sumTip += b.tip;
+            sumTotal += b.total;
+            return { ...o, _tax: b };
+        });
+
+        return {
+            monthKey,
+            monthLabel,
+            count: orders.length,
+            sumGross7: +sumGross7.toFixed(2),
+            sumNet7: +sumNet7.toFixed(2),
+            sumTax7: +sumTax7.toFixed(2),
+            sumGross19: +sumGross19.toFixed(2),
+            sumNet19: +sumNet19.toFixed(2),
+            sumTax19: +sumTax19.toFixed(2),
+            sumTip: +sumTip.toFixed(2),
+            sumTotal: +sumTotal.toFixed(2),
+            orders: enriched
+        };
+    }
+
+    async function loadMonthlyAccounting() {
+        const sel = document.getElementById('monthSelect');
+        const box = document.getElementById('monthlyTaxSummary');
+        if (!sel || !box) return;
+
+        const monthKey = sel.value;
+        const monthLabel = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : monthKey;
+        box.innerHTML = '<div style="color: var(--text-muted);">Berechne Umsätze & MwSt....</div>';
+
+        try {
+            const orders = await fetchOrdersForMonth(monthKey);
+            currentMonthStats = aggregateMonthOrders(monthKey, monthLabel, orders);
+            currentMonthOrders = currentMonthStats.orders;
+
+            const s = currentMonthStats;
+            box.innerHTML = `
+                <div class="tax-row">
+                    <span>Bestellungen (${s.monthLabel}):</span>
+                    <strong>${s.count} Stück</strong>
+                </div>
+                <div class="tax-row divider">
+                    <span><strong>Speisen (7 % MwSt.)</strong> Brutto:</span>
+                    <strong>${fmtEur(s.sumGross7)}</strong>
+                </div>
+                <div class="tax-row" style="color: var(--text-muted); font-size: 0.76rem;">
+                    <span>↳ Netto (7 %): ${fmtEur(s.sumNet7)}</span>
+                    <span><strong>MwSt. (7 %): ${fmtEur(s.sumTax7)}</strong></span>
+                </div>
+                <div class="tax-row divider">
+                    <span><strong>Getränke &amp; Pfand (19 % MwSt.)</strong> Brutto:</span>
+                    <strong>${fmtEur(s.sumGross19)}</strong>
+                </div>
+                <div class="tax-row" style="color: var(--text-muted); font-size: 0.76rem;">
+                    <span>↳ Netto (19 %): ${fmtEur(s.sumNet19)}</span>
+                    <span><strong>MwSt. (19 %): ${fmtEur(s.sumTax19)}</strong></span>
+                </div>
+                <div class="tax-row divider">
+                    <span><strong>Trinkgeld (0 % MwSt. / steuerfrei):</strong></span>
+                    <strong>${fmtEur(s.sumTip)}</strong>
+                </div>
+                <div class="tax-row total">
+                    <span>PayPal-Gesamteingang:</span>
+                    <span style="color: var(--primary);">${fmtEur(s.sumTotal)}</span>
+                </div>
+            `;
+        } catch (e) {
+            console.error(e);
+            box.innerHTML = '<div style="color: var(--danger);">Fehler beim Laden der Monatsdaten.</div>';
+        }
+    }
+
+    function buildMonthlyReportText(stats) {
+        let txt = `MONATSABSCHLUSS FÜR DIE BUCHHALTUNG (${stats.monthLabel})\n`;
+        txt += `Döner Grill Imbiss, Frankfurter Str. 2a, 65611 Brechen\n`;
+        txt += `USt-IdNr.: DE317759993\n`;
+        txt += `================================================\n\n`;
+        txt += `ZUSAMMENFASSUNG (${stats.count} Bestellungen):\n`;
+        txt += `- PayPal-Gesamteingang (Brutto inkl. Trinkgeld): ${fmtEur(stats.sumTotal)}\n\n`;
+        txt += `1. Umsätze zu 7 % MwSt. (Speisen zur Abholung):\n`;
+        txt += `   Brutto: ${fmtEur(stats.sumGross7)} | Netto: ${fmtEur(stats.sumNet7)} | Enthaltene MwSt. (7 %): ${fmtEur(stats.sumTax7)}\n\n`;
+        txt += `2. Umsätze zu 19 % MwSt. (Menü-Getränke & Einwegpfand):\n`;
+        txt += `   Brutto: ${fmtEur(stats.sumGross19)} | Netto: ${fmtEur(stats.sumNet19)} | Enthaltene MwSt. (19 %): ${fmtEur(stats.sumTax19)}\n\n`;
+        txt += `3. Durchlaufendes / steuerfreies Trinkgeld (0 % MwSt.):\n`;
+        txt += `   Summe Trinkgeld: ${fmtEur(stats.sumTip)}\n\n`;
+        txt += `================================================\n`;
+        txt += `EINZELNACHWEIS ALLER BESTELLUNGEN (${stats.monthLabel}):\n\n`;
+
+        stats.orders.forEach((o, idx) => {
+            const b = o._tax;
+            const cleanSummary = (o.itemsSummary || '').replace(/\n/g, ' | ');
+            txt += `${idx + 1}. [${o.date} - ${o.timeSlot || ''}] Bestell-Nr: ${o.orderId || '-'} | PayPal-ID: ${o.transactionId || '-'}\n`;
+            txt += `   Gesamt: ${fmtEur(b.total)} (7% Brutto: ${fmtEur(b.gross7)} [MwSt: ${fmtEur(b.tax7)}] | 19% Brutto: ${fmtEur(b.gross19)} [MwSt: ${fmtEur(b.tax19)}] | Trinkgeld: ${fmtEur(b.tip)})\n`;
+            txt += `   Artikel: ${cleanSummary}\n\n`;
+        });
+        return txt;
+    }
+
+    async function sendMonthlyReportEmail(isAuto = false, customStats = null) {
+        if (!customStats && !currentMonthStats) {
+            await loadMonthlyAccounting();
+        }
+        const stats = customStats || currentMonthStats;
+        if (!stats) return;
+        if (stats.count === 0 && isAuto) return;
+
+        const reportText = buildMonthlyReportText(stats);
+        try {
+            await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                to_email: ORDER_NOTIFY_EMAIL,
+                pickup_time: `MONATSABSCHLUSS ${stats.monthLabel.toUpperCase()}`,
+                transaction_id: `Steuer-Bericht (${stats.count} Bestellungen)`,
+                total_amount: fmtEur(stats.sumTotal),
+                order_details: reportText
+            });
+
+            if (!isAuto) {
+                showAdminToast(`Monatsbericht (${stats.monthLabel}) per E-Mail gesendet!`);
+            }
+            return true;
+        } catch (e) {
+            console.error(e);
+            if (!isAuto) alert('Fehler beim E-Mail-Versand: ' + JSON.stringify(e));
+            return false;
+        }
+    }
+
+    async function checkAndSendAutoMonthlyReport() {
+        try {
+            const now = new Date();
+            const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+            const prevMonthKey = `${prevMonthDate.getFullYear()}-${pad(prevMonthDate.getMonth() + 1)}`;
+            const monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+            const prevMonthLabel = `${monthNames[prevMonthDate.getMonth()]} ${prevMonthDate.getFullYear()}`;
+
+            const reportDocRef = db.collection('settings').doc('accountingReports');
+            const reportDoc = await reportDocRef.get();
+            const sentMonths = (reportDoc.exists && Array.isArray(reportDoc.data().sentMonths)) ? reportDoc.data().sentMonths : [];
+
+            if (!sentMonths.includes(prevMonthKey)) {
+                const prevOrders = await fetchOrdersForMonth(prevMonthKey);
+                if (prevOrders.length > 0) {
+                    const stats = aggregateMonthOrders(prevMonthKey, prevMonthLabel, prevOrders);
+                    const ok = await sendMonthlyReportEmail(true, stats);
+                    if (ok) {
+                        sentMonths.push(prevMonthKey);
+                        await reportDocRef.set({ sentMonths, lastAutoSentAt: new Date() }, { merge: true });
+                        const statusEl = document.getElementById('autoReportStatus');
+                        if (statusEl) {
+                            statusEl.style.display = 'block';
+                            statusEl.innerText = `Monatsabschluss für ${prevMonthLabel} wurde automatisch gesendet.`;
+                        }
+                    }
+                }
+            }
+        } catch (e) {
+            console.error('Auto-Report Check Fehler:', e);
+        }
+    }
+
+    function getMonthDateRangeFormatted(monthKey) {
+        const [yearStr, monthStr] = monthKey.split('-');
+        const year = parseInt(yearStr, 10);
+        const month = parseInt(monthStr, 10);
+        const lastDay = new Date(year, month, 0).getDate();
+        return `01-${pad(month)}-${year}, 00:00 Uhr bis ${pad(lastDay)}-${pad(month)}-${year}, 23:59 Uhr`;
+    }
+
+    async function openSumUpStyleReport() {
+        if (!currentMonthStats) {
+            await loadMonthlyAccounting();
+        }
+        if (!currentMonthStats) {
+            alert('Monatsdaten konnten noch nicht geladen werden.');
+            return;
+        }
+        const s = currentMonthStats;
+        const now = new Date();
+        const createdStr = `${pad(now.getDate())}.${pad(now.getMonth()+1)}.${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())} Uhr`;
+        const periodStr = getMonthDateRangeFormatted(s.monthKey);
+        const totalTax = +(s.sumTax7 + s.sumTax19).toFixed(2);
+        const totalNet = +(s.sumNet7 + s.sumNet19).toFixed(2);
+
+        let rowsHtml = '';
+        if (s.orders.length === 0) {
+            rowsHtml = `<tr><td colspan="9" style="text-align:center; padding: 24px; color:#64748b;">Keine Bestellungen in diesem Zeitraum vorhanden.</td></tr>`;
+        } else {
+            s.orders.forEach((o, i) => {
+                const b = o._tax;
+                const bg = (i % 2 === 1) ? '#f8fafc' : '#ffffff';
+                const cleanDesc = escHtml((o.itemsSummary || '').replace(/•\s*/g, '')).replace(/\n/g, '<br>');
+                const dateParts = (o.date || '').split('-');
+                const niceDate = dateParts.length === 3 ? `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}` : (o.date || '');
+                const txId = escHtml(o.transactionId || 'PayPal-Online');
+                const netOrder = +(b.net7 + b.net19).toFixed(2);
+
+                rowsHtml += `
+                    <tr style="background:${bg}; border-bottom: 1px solid #f1f5f9;">
+                        <td style="padding: 9px 6px; vertical-align: top; white-space: nowrap;">
+                            ${escHtml(niceDate)}<br><span style="color:#64748b; font-size:10px;">${escHtml(o.timeSlot || '')}</span>
+                        </td>
+                        <td style="padding: 9px 6px; vertical-align: top; font-family: monospace; font-size: 10px;">
+                            <strong>${escHtml(o.orderId || '-')}</strong><br>${txId}
+                        </td>
+                        <td style="padding: 9px 6px; vertical-align: top; text-transform: uppercase; font-size: 10px;">
+                            PAYPAL
+                        </td>
+                        <td style="padding: 9px 6px; vertical-align: top; line-height: 1.35;">
+                            ${cleanDesc}
+                        </td>
+                        <td style="padding: 9px 6px; vertical-align: top; text-align: right; font-weight: 700; white-space: nowrap;">
+                            ${fmtEur(b.total)}
+                        </td>
+                        <td style="padding: 9px 6px; vertical-align: top; text-align: right; white-space: nowrap;">
+                            ${fmtEur(b.tax7)}<br><span style="color:#64748b; font-size:9.5px;">(aus ${fmtEur(b.gross7)})</span>
+                        </td>
+                        <td style="padding: 9px 6px; vertical-align: top; text-align: right; white-space: nowrap;">
+                            ${fmtEur(b.tax19)}<br><span style="color:#64748b; font-size:9.5px;">(aus ${fmtEur(b.gross19)})</span>
+                        </td>
+                        <td style="padding: 9px 6px; vertical-align: top; text-align: right; white-space: nowrap;">
+                            ${fmtEur(b.tip)}
+                        </td>
+                        <td style="padding: 9px 6px; vertical-align: top; text-align: right; font-weight: 600; white-space: nowrap;">
+                            ${fmtEur(netOrder)}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        const innerReportHtml = `
+            <div class="sumup-top-bar">
+                <div class="sumup-brand-logo">
+                    <span class="sumup-brand-badge">D</span>
+                    <span>Döner Grill Imbiss</span>
+                </div>
+                <div style="color:#64748b; font-size:11px;">${createdStr}</div>
+            </div>
+
+            <div class="sumup-h1">Zahlungsbericht</div>
+
+            <div class="sumup-address-row">
+                <div>
+                    <strong>Döner Grill Imbiss</strong><br>
+                    Kenan Yücel<br>
+                    Frankfurter Str. 2a<br>
+                    65611 Brechen DE
+                </div>
+                <div class="sumup-address-right">
+                    Online-Bestellsystem (PWA)<br>
+                    Zahlungsabwicklung: PayPal (Europe)<br>
+                    Konto: doener.grill.imbiss@gmail.com<br>
+                    Anzahl Bestellungen: ${s.count}<br>
+                    USt-IdNr.: DE317759993
+                </div>
+            </div>
+
+            <table class="sumup-meta-table">
+                <tr>
+                    <td class="label">USt-IdNr.:</td>
+                    <td class="val">DE317759993</td>
+                </tr>
+                <tr>
+                    <td class="label">Zahlungskanal:</td>
+                    <td class="val">PayPal Online-Bestellungen (Abholung)</td>
+                </tr>
+                <tr>
+                    <td class="label">Berichtszeitraum:</td>
+                    <td class="val">${periodStr}</td>
+                </tr>
+            </table>
+
+            <div class="sumup-summary-strip">
+                <div class="sumup-card">
+                    <div>
+                        <div class="sumup-card-title">Speisen-Umsatz<br>(7 % MwSt.)</div>
+                        <div class="sumup-card-sub">Netto: ${fmtEur(s.sumNet7)}<br>Enth. 7 % USt.: <strong>${fmtEur(s.sumTax7)}</strong></div>
+                    </div>
+                    <div class="sumup-card-value">${fmtEur(s.sumGross7)}</div>
+                </div>
+
+                <div class="sumup-card">
+                    <div>
+                        <div class="sumup-card-title">Getränke &amp; Pfand<br>(19 % MwSt.)</div>
+                        <div class="sumup-card-sub">Netto: ${fmtEur(s.sumNet19)}<br>Enth. 19 % USt.: <strong>${fmtEur(s.sumTax19)}</strong></div>
+                    </div>
+                    <div class="sumup-card-value">${fmtEur(s.sumGross19)}</div>
+                </div>
+
+                <div class="sumup-card">
+                    <div>
+                        <div class="sumup-card-title">Trinkgeld<br>(0 % MwSt.)</div>
+                        <div class="sumup-card-sub">Freiwillige Trinkgelder der Kunden (steuerfrei)</div>
+                    </div>
+                    <div class="sumup-card-value">${fmtEur(s.sumTip)}</div>
+                </div>
+
+                <div class="sumup-card">
+                    <div>
+                        <div class="sumup-card-title">Enthaltene MwSt.<br>Gesamt</div>
+                        <div class="sumup-card-sub">Summe aus 7 % (${fmtEur(s.sumTax7)}) + 19 % (${fmtEur(s.sumTax19)})</div>
+                    </div>
+                    <div class="sumup-card-value">${fmtEur(totalTax)}</div>
+                </div>
+
+                <div class="sumup-card highlight">
+                    <div>
+                        <div class="sumup-card-title">PayPal-Eingang<br>Gesamt (Brutto)</div>
+                        <div class="sumup-card-sub">Gesamtbetrag aller Online-Zahlungen inkl. Trinkgeld</div>
+                    </div>
+                    <div class="sumup-card-value">${fmtEur(s.sumTotal)}</div>
+                </div>
+            </div>
+
+            <div class="sumup-section-head">
+                <span>Einzelnachweis der Online-Zahlungen (${s.monthLabel})</span>
+            </div>
+            <div class="sumup-section-desc">
+                Alle Online-Bestellungen, die in diesem Berichtszeitraum über PayPal bezahlt wurden, inklusive steuerlicher Aufteilung (7 % / 19 % / Trinkgeld).
+            </div>
+
+            <div class="sumup-table-wrap">
+                <table class="sumup-tx-table">
+                    <thead>
+                        <tr>
+                            <th>Datum</th>
+                            <th>Bestell- / PayPal-ID</th>
+                            <th>Typ</th>
+                            <th>Beschreibung (Artikel)</th>
+                            <th class="right">Brutto</th>
+                            <th class="right">7 % MwSt.</th>
+                            <th class="right">19 % MwSt.</th>
+                            <th class="right">Trinkgeld</th>
+                            <th class="right">Netto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                    <tfoot>
+                        <tr style="border-top: 2px solid #0f172a; font-weight: 800; background: #f8fafc;">
+                            <td colspan="4" style="padding: 10px 6px;">SUMME (${s.count} Bestellungen)</td>
+                            <td style="padding: 10px 6px; text-align: right;">${fmtEur(s.sumTotal)}</td>
+                            <td style="padding: 10px 6px; text-align: right;">${fmtEur(s.sumTax7)}</td>
+                            <td style="padding: 10px 6px; text-align: right;">${fmtEur(s.sumTax19)}</td>
+                            <td style="padding: 10px 6px; text-align: right;">${fmtEur(s.sumTip)}</td>
+                            <td style="padding: 10px 6px; text-align: right;">${fmtEur(totalNet)}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="sumup-footer-note">
+                <span>Döner Grill Imbiss · Frankfurter Str. 2a, 65611 Brechen · USt-IdNr. DE317759993</span>
+                <span>Zahlungsbericht ${s.monthLabel}</span>
+            </div>
+        `;
+
+        document.getElementById('reportToolbarTitle').innerText = `Zahlungsbericht (${s.monthLabel})`;
+        document.getElementById('reportPrintArea').innerHTML = innerReportHtml;
+        const overlay = document.getElementById('reportOverlay');
+        overlay.style.display = 'block';
+        overlay.scrollTop = 0;
+        window.scrollTo(0, 0);
+    }
+
+    function closeSumUpReport() {
+        document.getElementById('reportOverlay').style.display = 'none';
+    }
+
+    async function downloadRealPdf() {
+        if (!currentMonthStats) {
+            await loadMonthlyAccounting();
+        }
+        if (!currentMonthStats) return;
+        const s = currentMonthStats;
+        const btn = document.getElementById('downloadPdfBtn');
+        const origHtml = btn.innerHTML;
+        btn.innerText = 'Erstelle PDF...';
+        btn.disabled = true;
+
+        const element = document.getElementById('reportPrintArea');
+        const fileName = `${s.monthKey.replace('-', '')}-Zahlungsbericht-Doener-Grill.pdf`;
+
+        const opt = {
+            margin: [10, 8, 10, 8],
+            filename: fileName,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        try {
+            if (typeof html2pdf !== 'undefined') {
+                const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
+                const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+                if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                    await navigator.share({
+                        files: [pdfFile],
+                        title: `Zahlungsbericht ${s.monthLabel}`,
+                        text: `Monatlicher Zahlungsbericht (${s.monthLabel}) für Döner Grill Imbiss`
+                    });
+                } else {
+                    const url = URL.createObjectURL(pdfBlob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 5000);
+                }
+            } else {
+                window.print();
+            }
+        } catch (err) {
+            console.error('PDF-Export Hinweis:', err);
+        } finally {
+            btn.innerHTML = origHtml;
+            btn.disabled = false;
+        }
+    }
+
+    async function downloadMonthlyCsv() {
+        if (!currentMonthStats) {
+            await loadMonthlyAccounting();
+        }
+        if (!currentMonthStats) return;
+        const s = currentMonthStats;
+        const rows = [
+            ['Datum', 'Abholzeit', 'Bestellnummer', 'PayPal-Transaktions-ID', 'Gesamt Brutto (EUR)', 'Speisen 7% Brutto (EUR)', 'Speisen 7% Netto (EUR)', 'MwSt 7% (EUR)', 'Getraenke/Pfand 19% Brutto (EUR)', 'Getraenke/Pfand 19% Netto (EUR)', 'MwSt 19% (EUR)', 'Trinkgeld 0% (EUR)', 'Bestellte Artikel']
+        ];
+
+        const numFmt = n => (+n || 0).toFixed(2).replace('.', ',');
+
+        s.orders.forEach(o => {
+            const b = o._tax;
+            const cleanItems = (o.itemsSummary || '').replace(/[\r\n]+/g, ' | ').replace(/;/g, ',');
+            rows.push([
+                csvText(o.date || ''),
+                csvText(o.timeSlot || ''),
+                csvText(o.orderId || ''),
+                csvText(o.transactionId || ''),
+                numFmt(b.total),
+                numFmt(b.gross7),
+                numFmt(b.net7),
+                numFmt(b.tax7),
+                numFmt(b.gross19),
+                numFmt(b.net19),
+                numFmt(b.tax19),
+                numFmt(b.tip),
+                csvText(cleanItems)
+            ]);
+        });
+
+        rows.push([]);
+        rows.push([
+            'SUMME ' + s.monthLabel,
+            `${s.count} Bestellungen`,
+            '',
+            '',
+            numFmt(s.sumTotal),
+            numFmt(s.sumGross7),
+            numFmt(s.sumNet7),
+            numFmt(s.sumTax7),
+            numFmt(s.sumGross19),
+            numFmt(s.sumNet19),
+            numFmt(s.sumTax19),
+            numFmt(s.sumTip),
+            ''
+        ]);
+
+        const csvContent = '\uFEFF' + rows.map(r => r.join(';')).join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Buchhaltung_Doener_Grill_${s.monthKey}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    auth.onAuthStateChanged(user => {
+        document.body.classList.toggle('sx-auth', !!user);
+        if (user) {
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+            document.getElementById('saveBtn').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'inline-block';
+            document.getElementById('menuBurgerBtn').style.display = 'inline-flex';
+            loadPanel();
+            listenToTodayOrders();
+            initMonthSelector();
+            loadMonthlyAccounting();
+            checkAndSendAutoMonthlyReport();
+            loadWeekChart();
+        } else {
+            document.getElementById('loginBox').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('saveBtn').style.display = 'none';
+            document.getElementById('logoutBtn').style.display = 'none';
+            document.getElementById('menuBurgerBtn').style.display = 'none';
+            forceCloseAdminMenuModal();
+            if (unsubscribeOrders) unsubscribeOrders();
+        }
+    });
+
+    function login() {
+        const email = document.getElementById('emailInput').value;
+        const pass = document.getElementById('pwInput').value;
+        document.getElementById('loginError').style.display = 'none';
+        auth.signInWithEmailAndPassword(email, pass).catch(error => {
+            document.getElementById('loginError').style.display = 'block';
+        });
+    }
+
+    document.getElementById('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    document.getElementById('emailInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pwInput').focus(); });
+
+    function logout() { auth.signOut(); }
+
+    function toggleVacationInput() {
+        const isChecked = document.getElementById('vacationSwitch').checked;
+        document.getElementById('vacationMessage').style.display = isChecked ? 'block' : 'none';
+    }
+
+    function toggleInfoInput() {
+        const isChecked = document.getElementById('infoSwitch').checked;
+        document.getElementById('infoMessage').style.display = isChecked ? 'block' : 'none';
+    }
+
+    function resetAllSoldOut() {
+        document.querySelectorAll('.menu-item-cb').forEach(cb => { cb.checked = false; });
+        document.querySelectorAll('.meat-soldout-cb').forEach(cb => { cb.checked = false; });
+        const masterEl = document.getElementById('masterDoenerSwitch');
+        if (masterEl) masterEl.checked = false;
+        showAdminToast('Alle Haken entfernt, bitte unten speichern!');
+    }
+
+    let todayOrdersData = [];
+    let knownOrderIds = new Set();
+    let isFirstOrdersSnapshot = true;
+    let kitchenFilter = 'open';
+    let kitchenSoundEnabled = true;
+    let audioCtx = null;
+    let bellAudioEl = null;
+    let prepAudioEl = null;
+    let isAudioUnlocked = false;
+    let wakeLockSentinel = null;
+    let remindedOrderIds = new Set();
+    let kdsTickerInterval = null;
+
+    function createBellWavUrl() {
+        const sampleRate = 22050;
+        const duration = 2.2;
+        const numSamples = Math.floor(sampleRate * duration);
+        const buffer = new ArrayBuffer(44 + numSamples * 2);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+            for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        }
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + numSamples * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, numSamples * 2, true);
+
+        const strikes = [
+            [0.00, 880.0], [0.22, 1108.73], [0.44, 1318.51],
+            [1.00, 880.0], [1.22, 1108.73], [1.44, 1318.51]
+        ];
+
+        for (let i = 0; i < numSamples; i++) {
+            const t = i / sampleRate;
+            let sample = 0;
+            for (let s = 0; s < strikes.length; s++) {
+                const st = strikes[s][0];
+                const freq = strikes[s][1];
+                if (t >= st) {
+                    const dt = t - st;
+                    const env = Math.exp(-4.2 * dt);
+                    sample += env * (0.65 * Math.sin(2 * Math.PI * freq * dt) + 0.35 * Math.sin(2 * Math.PI * (freq * 2) * dt));
+                }
+            }
+            sample = Math.max(-0.98, Math.min(0.98, sample));
+            view.setInt16(44 + i * 2, Math.floor(sample * 32767), true);
+        }
+
+        const blob = new Blob([buffer], { type: 'audio/wav' });
+        return URL.createObjectURL(blob);
+    }
+
+    function createPrepReminderWavUrl() {
+        const sampleRate = 22050;
+        const duration = 2.6;
+        const numSamples = Math.floor(sampleRate * duration);
+        const buffer = new ArrayBuffer(44 + numSamples * 2);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+            for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        }
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + numSamples * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, numSamples * 2, true);
+
+        // Durchdringender Küchentimer-Alarm: 3x3 schnelle Pieptöne (2100 Hz / 2600 Hz)
+        const beeps = [
+            [0.00, 0.14, 2100], [0.20, 0.14, 2100], [0.40, 0.14, 2600],
+            [0.90, 0.14, 2100], [1.10, 0.14, 2100], [1.30, 0.14, 2600],
+            [1.80, 0.14, 2100], [2.00, 0.14, 2100], [2.20, 0.22, 2600]
+        ];
+
+        for (let i = 0; i < numSamples; i++) {
+            const t = i / sampleRate;
+            let sample = 0;
+            for (let b = 0; b < beeps.length; b++) {
+                const start = beeps[b][0];
+                const len = beeps[b][1];
+                const freq = beeps[b][2];
+                if (t >= start && t <= start + len) {
+                    const dt = t - start;
+                    const env = dt < 0.008 ? dt / 0.008 : (dt > len - 0.01 ? (len - dt) / 0.01 : 1.0);
+                    const sq = Math.sin(2 * Math.PI * freq * dt) >= 0 ? 1 : -1;
+                    const overtone = Math.sin(2 * Math.PI * (freq * 1.5) * dt);
+                    sample += env * (0.85 * sq + 0.15 * overtone);
+                }
+            }
+            sample = Math.max(-0.98, Math.min(0.98, sample));
+            view.setInt16(44 + i * 2, Math.floor(sample * 32767), true);
+        }
+
+        const blob = new Blob([buffer], { type: 'audio/wav' });
+        return URL.createObjectURL(blob);
+    }
+
+    function initAudioContext() {
+        try {
+            if (!bellAudioEl) {
+                bellAudioEl = new Audio(createBellWavUrl());
+                bellAudioEl.preload = 'auto';
+                bellAudioEl.volume = 1.0;
+            }
+            if (!prepAudioEl) {
+                prepAudioEl = new Audio(createPrepReminderWavUrl());
+                prepAudioEl.preload = 'auto';
+                prepAudioEl.volume = 1.0;
+            }
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass && !audioCtx) {
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+                audioCtx.resume();
+            }
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    function unlockAudioOnFirstTouch() {
+        if (isAudioUnlocked) return;
+        initAudioContext();
+        [bellAudioEl, prepAudioEl].forEach(el => {
+            if (!el) return;
+            el.muted = true;
+            el.play().then(() => {
+                el.pause();
+                el.currentTime = 0;
+                el.muted = false;
+                isAudioUnlocked = true;
+            }).catch(() => {
+                el.muted = false;
+            });
+        });
+    }
+    document.addEventListener('touchstart', unlockAudioOnFirstTouch, { passive: true });
+    document.addEventListener('click', unlockAudioOnFirstTouch, { passive: true });
+
+    function playKitchenBell(isTest = false) {
+        if (!kitchenSoundEnabled && !isTest) return;
+        try {
+            initAudioContext();
+
+            if (bellAudioEl) {
+                bellAudioEl.muted = false;
+                bellAudioEl.currentTime = 0;
+                bellAudioEl.play().catch(err => console.warn('HTML5 Audio Hinweis:', err));
+            }
+
+            if (audioCtx) {
+                if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                    audioCtx.resume();
+                }
+                const now = audioCtx.currentTime;
+                const notes = [880, 1108.73, 1318.51, 880, 1108.73, 1318.51];
+                const times = [0.0, 0.22, 0.44, 1.0, 1.22, 1.44];
+                notes.forEach((freq, idx) => {
+                    const startT = now + times[idx];
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, startT);
+
+                    gain.gain.setValueAtTime(0.001, startT);
+                    gain.gain.exponentialRampToValueAtTime(0.6, startT + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startT + 0.6);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startT);
+                    osc.stop(startT + 0.65);
+                });
+            }
+
+            if (navigator.vibrate) {
+                navigator.vibrate([300, 150, 300, 150, 400]);
+            }
+        } catch (e) {
+            console.error('Audio-Fehler:', e);
+        }
+    }
+
+    function playPrepReminderSound(isTest = false) {
+        if (!kitchenSoundEnabled && !isTest) return;
+        try {
+            initAudioContext();
+
+            if (prepAudioEl) {
+                prepAudioEl.muted = false;
+                prepAudioEl.volume = 1.0;
+                prepAudioEl.currentTime = 0;
+                prepAudioEl.play().catch(err => console.warn('HTML5 Prep-Audio Hinweis:', err));
+            }
+
+            if (audioCtx) {
+                if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                    audioCtx.resume();
+                }
+                const now = audioCtx.currentTime;
+                const beeps = [
+                    [0.00, 0.14, 2100], [0.20, 0.14, 2100], [0.40, 0.14, 2600],
+                    [0.90, 0.14, 2100], [1.10, 0.14, 2100], [1.30, 0.14, 2600],
+                    [1.80, 0.14, 2100], [2.00, 0.14, 2100], [2.20, 0.22, 2600]
+                ];
+
+                beeps.forEach(([offset, len, freq]) => {
+                    const startT = now + offset;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(freq, startT);
+
+                    gain.gain.setValueAtTime(0.001, startT);
+                    gain.gain.linearRampToValueAtTime(0.85, startT + 0.01);
+                    gain.gain.setValueAtTime(0.85, startT + len - 0.01);
+                    gain.gain.linearRampToValueAtTime(0.001, startT + len);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startT);
+                    osc.stop(startT + len + 0.02);
+                });
+            }
+
+            if (navigator.vibrate) {
+                navigator.vibrate([250, 100, 250, 100, 350, 200, 250, 100, 350]);
+            }
+        } catch (e) {
+            console.error('Prep-Audio-Fehler:', e);
+        }
+    }
+
+    function getOrderMinutesLeft(timeSlot) {
+        if (!timeSlot || !timeSlot.includes(':')) return null;
+        const clean = timeSlot.replace(/[^0-9:]/g, '');
+        const parts = clean.split(':');
+        if (parts.length < 2) return null;
+        const hrs = parseInt(parts[0], 10);
+        const mins = parseInt(parts[1], 10);
+        if (isNaN(hrs) || isNaN(mins)) return null;
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        return (hrs * 60 + mins) - nowMins;
+    }
+
+    function getCountdownInfo(timeSlot, isDone) {
+        if (isDone) return { text: '', cls: '', isPrepDue: false };
+        const diff = getOrderMinutesLeft(timeSlot);
+        if (diff === null) return { text: '', cls: '', isPrepDue: false };
+        if (diff > 10) {
+            return { text: `in ${diff} Min.`, cls: '', isPrepDue: false };
+        }
+        if (diff > 0) {
+            return { text: `in ${diff} Min.`, cls: 'soon', isPrepDue: true };
+        }
+        if (diff >= -2) {
+            return { text: 'JETZT', cls: 'now', isPrepDue: true };
+        }
+        return { text: `seit ${Math.abs(diff)} Min.`, cls: 'now', isPrepDue: true };
+    }
+
+    function checkPrepRemindersAndRefreshCountdown() {
+        const openOrders = todayOrdersData.filter(o => o.status !== 'completed');
+        let triggeredOrder = null;
+
+        openOrders.forEach(o => {
+            const diff = getOrderMinutesLeft(o.timeSlot);
+            if (diff !== null && diff <= 10 && diff >= -2 && !remindedOrderIds.has(o._docId)) {
+                remindedOrderIds.add(o._docId);
+                if (!triggeredOrder) triggeredOrder = o;
+            }
+        });
+
+        if (triggeredOrder) {
+            playPrepReminderSound(false);
+            showAdminToast(`Zubereitung starten: ${triggeredOrder.orderId || ''} (${triggeredOrder.timeSlot || ''})`);
+        }
+
+        const overlay = document.getElementById('kitchenOverlay');
+        if (overlay && overlay.style.display === 'block') {
+            renderKitchenMonitor();
+        }
+    }
+
+    function startKdsTicker() {
+        if (kdsTickerInterval) clearInterval(kdsTickerInterval);
+        kdsTickerInterval = setInterval(checkPrepRemindersAndRefreshCountdown, 15000);
+    }
+
+    function toggleKitchenSound() {
+        kitchenSoundEnabled = !kitchenSoundEnabled;
+        const btn = document.getElementById('kdsSoundBtn');
+        const lbl = document.getElementById('kdsSoundLabel');
+        if (kitchenSoundEnabled) {
+            btn.className = 'kds-btn sound-on';
+            lbl.innerText = 'Ton Aktiv';
+            playKitchenBell(true);
+        } else {
+            btn.className = 'kds-btn sound-off';
+            lbl.innerText = 'Ton Stumm';
+        }
+    }
+
+    async function requestKitchenWakeLock() {
+        try {
+            if ('wakeLock' in navigator) {
+                wakeLockSentinel = await navigator.wakeLock.request('screen');
+            }
+        } catch (e) {}
+    }
+
+    function openKitchenMonitor() {
+        initAudioContext();
+        requestKitchenWakeLock();
+        document.getElementById('kitchenOverlay').style.display = 'block';
+        renderKitchenMonitor();
+        if (kitchenSoundEnabled) {
+            playKitchenBell(true);
+        }
+    }
+
+    function closeKitchenMonitor() {
+        document.getElementById('kitchenOverlay').style.display = 'none';
+        if (wakeLockSentinel) {
+            wakeLockSentinel.release().catch(() => {});
+            wakeLockSentinel = null;
+        }
+    }
+
+    function setKitchenFilter(filter) {
+        kitchenFilter = filter;
+        document.getElementById('kdsTabOpen').classList.toggle('active', filter === 'open');
+        document.getElementById('kdsTabDone').classList.toggle('active', filter === 'done');
+        renderKitchenMonitor();
+    }
+
+    async function toggleOrderDoneStatus(docId, currentStatus) {
+        if (!db || !docId) return;
+        const newStatus = currentStatus === 'completed' ? 'open' : 'completed';
+        try {
+            await db.collection('orders').doc(docId).update({
+                status: newStatus,
+                completedAt: newStatus === 'completed' ? new Date() : null
+            });
+            showAdminToast(newStatus === 'completed' ? 'Bestellung als erledigt abgehakt!' : 'Bestellung wieder geöffnet');
+        } catch (e) {
+            alert('Fehler beim Aktualisieren: ' + e.message);
+        }
+    }
+
+    function formatOptionTagClass(optText) {
+        const lower = (optText || '').toLowerCase();
+        if (lower.startsWith('ohne ') || lower.includes('weniger fleisch') || lower.includes('scharf') || lower.includes('komplett ohne')) {
+            return 'kds-tag warn';
+        }
+        if (lower.startsWith('extra ') || lower.includes('(+')) {
+            return 'kds-tag extra';
+        }
+        if (lower.includes('fleisch') || lower.includes('brot')) {
+            return 'kds-tag meat';
+        }
+        return 'kds-tag';
+    }
+
+    function buildKdsItemsHtml(order) {
+        if (Array.isArray(order.items) && order.items.length > 0) {
+            return order.items.map(it => {
+                const q = it.qty || 1;
+                const opts = Array.isArray(it.options) ? it.options.filter(x => !x.startsWith('Einwegpfand')) : [];
+                let tagsHtml = '';
+                if (opts.length > 0) {
+                    tagsHtml = `<div class="kds-tags">` + opts.map(opt => `<span class="${formatOptionTagClass(opt)}">${escHtml(opt)}</span>`).join('') + `</div>`;
+                } else {
+                    tagsHtml = `<div class="kds-tags"><span class="kds-tag">Standard</span></div>`;
+                }
+                return `
+                    <div class="kds-item-block">
+                        <div class="kds-item-title">${escHtml(q)}x ${escHtml(it.name)}</div>
+                        ${tagsHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const lines = (order.itemsSummary || '').split('\n').filter(Boolean);
+        if (lines.length === 0) return '<div class="kds-item-title">Keine Artikeldetails</div>';
+        return lines.map(line => {
+            const clean = line.replace(/^•\s*/, '');
+            const parenIdx = clean.indexOf(' (');
+            if (parenIdx !== -1 && clean.endsWith(')')) {
+                const titlePart = clean.slice(0, parenIdx);
+                const optsPart = clean.slice(parenIdx + 2, -1).split(',').map(s => s.trim()).filter(Boolean);
+                const tagsHtml = `<div class="kds-tags">` + optsPart.map(opt => `<span class="${formatOptionTagClass(opt)}">${escHtml(opt)}</span>`).join('') + `</div>`;
+                return `<div class="kds-item-block"><div class="kds-item-title">${escHtml(titlePart)}</div>${tagsHtml}</div>`;
+            }
+            return `<div class="kds-item-block"><div class="kds-item-title">${escHtml(clean)}</div></div>`;
+        }).join('');
+    }
+
+    function renderKitchenMonitor(newlyAddedIds = []) {
+        const grid = document.getElementById('kdsOrdersGrid');
+        if (!grid) return;
+
+        const openOrders = todayOrdersData.filter(o => o.status !== 'completed');
+        const doneOrders = todayOrdersData.filter(o => o.status === 'completed');
+
+        document.getElementById('kdsCountOpen').innerText = openOrders.length;
+        document.getElementById('kdsCountDone').innerText = doneOrders.length;
+
+        const launchBadge = document.getElementById('kitchenLaunchBadge');
+        if (launchBadge) {
+            launchBadge.innerText = `${openOrders.length} Offen`;
+            launchBadge.classList.toggle('has-open', openOrders.length > 0);
+        }
+
+        const listToShow = kitchenFilter === 'open' ? openOrders : doneOrders;
+
+        if (listToShow.length === 0) {
+            grid.innerHTML = `
+                <div class="kds-empty">
+                    <div class="kds-empty-title">${kitchenFilter === 'open' ? 'Alle Bestellungen erledigt' : 'Noch keine erledigten Bestellungen heute'}</div>
+                    <div class="kds-empty-sub">${kitchenFilter === 'open' ? 'Sobald eine neue Bestellung reinkommt, ertönt der Gong und der Bon erscheint sofort hier.' : 'Abgehakte Bestellungen findest du hier zur Übersicht.'}</div>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = listToShow.map(o => {
+            const isDone = o.status === 'completed';
+            const isNew = newlyAddedIds.includes(o._docId);
+            const cd = getCountdownInfo(o.timeSlot, isDone);
+            const cdHtml = cd.text ? `<span class="kds-countdown ${cd.cls}">${cd.text}</span>` : '';
+            const itemsHtml = buildKdsItemsHtml(o);
+
+            return `
+                <div class="kds-card ${isDone ? 'done-card' : ''} ${isNew ? 'new-flash' : ''} ${cd.isPrepDue ? 'prep-due' : ''}">
+                    <div class="kds-card-head">
+                        <div class="kds-time-wrap">
+                            <span class="kds-time-label">Abholung</span>
+                            <div class="kds-time-row">
+                                <div class="kds-time">${escHtml(o.timeSlot || 'Sofort')}</div>
+                                ${cdHtml}
+                            </div>
+                        </div>
+                        <div class="kds-order-id">${escHtml(o.orderId || '#---')}</div>
+                    </div>
+                    <div class="kds-body">
+                        ${itemsHtml}
+                    </div>
+                    <div class="kds-foot">
+                        <div class="kds-total-line">
+                            <span>Bezahlt per PayPal</span>
+                            <strong>${escHtml(o.total || '')}</strong>
+                        </div>
+                        <button type="button" class="kds-done-btn ${isDone ? 'reopen' : ''}" onclick="toggleOrderDoneStatus('${safeId(o._docId)}', '${safeStatus(o.status)}')">
+                            ${isDone ? 'Wieder öffnen' : 'Als erledigt abhaken'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function listenToTodayOrders() {
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+        const listEl = document.getElementById('todayOrdersList');
+        const badgeEl = document.getElementById('todayOrdersCount');
+        const burgerBadge = document.getElementById('burgerOrderBadge');
+
+        startKdsTicker();
+        unsubscribeOrders = db.collection('orders').where('date', '==', todayStr).onSnapshot(snapshot => {
+            const orders = [];
+            const newlyAddedIds = [];
+
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                data._docId = doc.id;
+                orders.push(data);
+                if (!knownOrderIds.has(doc.id)) {
+                    knownOrderIds.add(doc.id);
+                    if (!isFirstOrdersSnapshot && data.status !== 'completed') {
+                        newlyAddedIds.push(doc.id);
+                    }
+                }
+            });
+
+            if (!isFirstOrdersSnapshot && newlyAddedIds.length > 0) {
+                playKitchenBell(false);
+                showAdminToast(`Neue Bestellung eingegangen!`);
+                try {
+                    if ('Notification' in window && Notification.permission === 'granted') {
+                        const newestOrder = orders.find(o => o._docId === newlyAddedIds[0]);
+                        const title = newestOrder ? `Neue Bestellung ${newestOrder.orderId || ''} (${newestOrder.timeSlot || ''})` : 'Neue Bestellung eingegangen!';
+                        const body = newestOrder && newestOrder.itemsSummary ? newestOrder.itemsSummary : 'Jetzt im Küchen-Monitor ansehen.';
+                        new Notification(title, { body, icon: 'icon-192.png' });
+                    }
+                } catch (e) {}
+            }
+            if (isFirstOrdersSnapshot) {
+                orders.forEach(o => {
+                    const diff = getOrderMinutesLeft(o.timeSlot);
+                    if (diff !== null && diff < -2) {
+                        remindedOrderIds.add(o._docId);
+                    }
+                });
+            }
+            isFirstOrdersSnapshot = false;
+
+            orders.sort((a, b) => (a.timeSlot || '').localeCompare(b.timeSlot || ''));
+            todayOrdersData = orders;
+
+            const openCount = orders.filter(o => o.status !== 'completed').length;
+
+            badgeEl.innerText = `${openCount} Offen / ${orders.length} Ges.`;
+            if (burgerBadge) {
+                burgerBadge.innerText = openCount;
+                burgerBadge.style.display = openCount > 0 ? 'inline-flex' : 'none';
+            }
+
+            renderKitchenMonitor(newlyAddedIds);
+
+            if (orders.length === 0) {
+                listEl.innerHTML = 'Noch keine Bestellungen für heute eingegangen.';
+                return;
+            }
+
+            listEl.innerHTML = '';
+            orders.forEach(o => {
+                const isDone = o.status === 'completed';
+                const itemsHtml = o.itemsSummary ? `<div class="order-card-items" style="${isDone ? 'text-decoration:line-through; opacity:0.6;' : ''}">${escHtml(o.itemsSummary)}</div>` : '';
+                const totalHtml = o.total ? ` · ${escHtml(o.total)}` : '';
+                listEl.innerHTML += `
+                    <div class="order-card" style="${isDone ? 'opacity:0.65;' : ''}">
+                        <div class="order-card-top">
+                            <span>${escHtml(o.timeSlot || 'Sofort')}</span>
+                            <span style="color:var(--primary);">${escHtml(o.orderId || '')}${totalHtml}</span>
+                        </div>
+                        ${itemsHtml}
+                        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+                            <button type="button" onclick="toggleOrderDoneStatus('${safeId(o._docId)}', '${safeStatus(o.status)}')" style="border:1px solid #cbd5e1; padding:5px 10px; border-radius:8px; font-size:0.75rem; font-weight:700; cursor:pointer; background:#ffffff; color:var(--text-main); font-family:inherit;">
+                                ${isDone ? '↺ Wieder öffnen' : '✓ Erledigt'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }, err => {
+            listEl.innerHTML = 'Bestellungen konnten nicht geladen werden.';
+        });
+    }
+
+    const donerMeatItemsList = ['Menü: Kebab im Fladenbrot', 'Menü: Steak-Döner', 'Kebab im Fladenbrot', 'Steak-Döner', 'Kebap Box', 'Kebap Teller klein', 'Kebap Teller + Pommes und Salat', 'Lahmacun Rolle', 'Dürüm Rolle', 'Pizza Döner'];
+
+    function onIndividualMeatChange() {
+        const chickenOut = document.getElementById('meatChickenSwitch').checked;
+        const vealOut = document.getElementById('meatSteakSwitch').checked;
+        const masterEl = document.getElementById('masterDoenerSwitch');
+        if (chickenOut && vealOut) {
+            toggleMasterDoenerSoldOut(true);
+            if (masterEl) masterEl.checked = true;
+        } else if (masterEl && masterEl.checked) {
+            donerMeatItemsList.forEach(name => {
+                const id = 'sw_' + name.replace(/[^a-zA-Z0-9]/g, '_');
+                const el = document.getElementById(id);
+                if (el) el.checked = false;
+            });
+            masterEl.checked = false;
+        }
+    }
+
+    function toggleMasterDoenerSoldOut(isChecked) {
+        donerMeatItemsList.forEach(name => {
+            const id = 'sw_' + name.replace(/[^a-zA-Z0-9]/g, '_');
+            const el = document.getElementById(id);
+            if (el) el.checked = isChecked;
+        });
+        document.getElementById('meatChickenSwitch').checked = isChecked;
+        document.getElementById('meatSteakSwitch').checked = isChecked;
+    }
+
+    function updateMasterDoenerSwitchState() {
+        let allChecked = true;
+        donerMeatItemsList.forEach(name => {
+            const id = 'sw_' + name.replace(/[^a-zA-Z0-9]/g, '_');
+            const el = document.getElementById(id);
+            if (el && !el.checked) {
+                allChecked = false;
+            }
+        });
+        const masterEl = document.getElementById('masterDoenerSwitch');
+        if (masterEl) {
+            masterEl.checked = allChecked && donerMeatItemsList.length > 0;
+        }
+    }
+
+    let currentAutoResetAt = null;
+    let autoResetInterval = null;
+
+    function getNextClosingResetTimestamp(fromDate = new Date()) {
+        for (let i = 0; i < 8; i++) {
+            const d = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate() + i);
+            const day = d.getDay();
+            if (day >= 2 && day <= 5) {
+                d.setHours(19, 1, 0, 0);
+            } else if (day === 6) {
+                d.setHours(16, 1, 0, 0);
+            } else {
+                continue;
+            }
+            if (d.getTime() > fromDate.getTime()) {
+                return d.getTime();
+            }
+        }
+        return null;
+    }
+
+    function formatResetTimestamp(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        const now = new Date();
+        const isToday = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+        const dayNames = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+        const dayPart = isToday ? 'Heute' : `${dayNames[d.getDay()]}, ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.`;
+        return `${dayPart} um ${pad(d.getHours())}:${pad(d.getMinutes())} Uhr`;
+    }
+
+    function updateAutoResetSubText(resetTs, hasAnySoldOut) {
+        const el = document.getElementById('autoResetSubText');
+        if (!el) return;
+        const enabled = document.getElementById('autoResetSwitch')?.checked;
+        if (enabled && hasAnySoldOut && resetTs && resetTs > Date.now()) {
+            el.innerText = `Nächster automatischer Reset: ${formatResetTimestamp(resetTs)}`;
+        } else {
+            el.innerText = 'Setzt Ausverkauft-Haken 1 Min. nach Ladenschluss zurück (Di–Fr 19:01, Sa 16:01)';
+        }
+    }
+
+    async function performAutoResetNow(showToastMsg = true) {
+        const autoResetEnabled = document.getElementById('autoResetSwitch')?.checked ?? true;
+        currentAutoResetAt = null;
+        document.querySelectorAll('.menu-item-cb').forEach(cb => { cb.checked = false; });
+        document.querySelectorAll('.meat-soldout-cb').forEach(cb => { cb.checked = false; });
+        const masterEl = document.getElementById('masterDoenerSwitch');
+        if (masterEl) masterEl.checked = false;
+        updateAutoResetSubText(null, false);
+
+        try {
+            await Promise.all([
+                db.collection('settings').doc('soldout').set({
+                    items: [],
+                    autoResetEnabled,
+                    autoResetAt: null,
+                    updatedAt: new Date()
+                }),
+                db.collection('settings').doc('meatSoldOut').set({
+                    soldOutMeats: [],
+                    autoResetEnabled,
+                    autoResetAt: null,
+                    updatedAt: new Date()
+                })
+            ]);
+            if (showToastMsg) {
+                showAdminToast('Feierabend-Reset: Alle Artikel wieder verfügbar!');
+            }
+        } catch (e) {
+            console.error('Auto-Reset Fehler:', e);
+        }
+    }
+
+    function startAutoResetWatcher() {
+        if (autoResetInterval) clearInterval(autoResetInterval);
+        autoResetInterval = setInterval(() => {
+            if (currentAutoResetAt && Date.now() >= currentAutoResetAt) {
+                performAutoResetNow(true);
+            }
+        }, 30000);
+    }
+
+    async function loadPanel() {
+        const panel = document.getElementById('menuPanel');
+        panel.innerHTML = '';
+        menu.forEach(([section, names]) => {
+            panel.innerHTML += `<div class="category-header">${section}</div>`;
+            names.forEach(name => {
+                const id = 'sw_' + name.replace(/[^a-zA-Z0-9]/g, '_');
+                panel.innerHTML += `
+                    <div class="control-row">
+                        <span class="control-label">${name}</span>
+                        <label class="switch">
+                            <input type="checkbox" id="${id}" data-name="${name}" class="menu-item-cb" onchange="updateMasterDoenerSwitchState()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                `;
+            });
+        });
+
+        const [doc, meatDoc, statusDoc, infoDoc] = await Promise.all([
+            db.collection('settings').doc('soldout').get(),
+            db.collection('settings').doc('meatSoldOut').get(),
+            db.collection('settings').doc('storeStatus').get(),
+            db.collection('settings').doc('infoBanner').get()
+        ]);
+
+        const soldOutData = doc.exists ? doc.data() : {};
+        const meatData = meatDoc.exists ? meatDoc.data() : {};
+
+        const autoResetEnabled = typeof soldOutData.autoResetEnabled === 'boolean'
+            ? soldOutData.autoResetEnabled
+            : (typeof meatData.autoResetEnabled === 'boolean' ? meatData.autoResetEnabled : true);
+        document.getElementById('autoResetSwitch').checked = autoResetEnabled;
+
+        const savedResetAt = soldOutData.autoResetAt || meatData.autoResetAt || null;
+        let soldOut = Array.isArray(soldOutData.items) ? soldOutData.items : [];
+        let soldOutMeats = Array.isArray(meatData.soldOutMeats) ? meatData.soldOutMeats : [];
+
+        if (autoResetEnabled && savedResetAt && Date.now() >= savedResetAt && (soldOut.length > 0 || soldOutMeats.length > 0)) {
+            soldOut = [];
+            soldOutMeats = [];
+            currentAutoResetAt = null;
+            await performAutoResetNow(true);
+        } else {
+            currentAutoResetAt = (autoResetEnabled && (soldOut.length > 0 || soldOutMeats.length > 0)) ? savedResetAt : null;
+        }
+
+        soldOut.forEach(name => {
+            const id = 'sw_' + name.replace(/[^a-zA-Z0-9]/g, '_');
+            const el = document.getElementById(id);
+            if (el) el.checked = true;
+        });
+        updateMasterDoenerSwitchState();
+
+        if (statusDoc.exists) {
+            const data = statusDoc.data();
+            document.getElementById('vacationSwitch').checked = data.isClosed || false;
+            if (data.closeMessage) document.getElementById('vacationMessage').value = data.closeMessage;
+            toggleVacationInput();
+        }
+
+        if (infoDoc.exists) {
+            const data = infoDoc.data();
+            document.getElementById('infoSwitch').checked = data.isActive || false;
+            if (data.message) document.getElementById('infoMessage').value = data.message;
+            toggleInfoInput();
+        }
+
+        document.querySelectorAll('.meat-soldout-cb').forEach(cb => {
+            cb.checked = soldOutMeats.includes(cb.dataset.meat);
+        });
+
+        updateAutoResetSubText(currentAutoResetAt, soldOut.length > 0 || soldOutMeats.length > 0);
+        startAutoResetWatcher();
+    }
+
+    function showAdminToast(msg = 'Erfolgreich gespeichert!') {
+        const toast = document.getElementById('adminToast');
+        document.getElementById('adminToastText').innerText = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    async function saveAllSettings() {
+        const checked = [];
+        document.querySelectorAll('.menu-item-cb:checked').forEach(cb => {
+            checked.push(cb.dataset.name);
+        });
+        
+        const isClosed = document.getElementById('vacationSwitch').checked;
+        const closeMessage = document.getElementById('vacationMessage').value;
+
+        const infoIsActive = document.getElementById('infoSwitch').checked;
+        const infoMessage = document.getElementById('infoMessage').value;
+
+        const soldOutMeats = [];
+        document.querySelectorAll('.meat-soldout-cb:checked').forEach(cb => {
+            soldOutMeats.push(cb.dataset.meat);
+        });
+
+        const autoResetEnabled = document.getElementById('autoResetSwitch').checked;
+        const hasAnySoldOut = checked.length > 0 || soldOutMeats.length > 0;
+        const autoResetAt = (autoResetEnabled && hasAnySoldOut) ? getNextClosingResetTimestamp() : null;
+        currentAutoResetAt = autoResetAt;
+
+        try {
+            await Promise.all([
+                db.collection('settings').doc('soldout').set({ items: checked, autoResetEnabled, autoResetAt, updatedAt: new Date() }),
+                db.collection('settings').doc('storeStatus').set({ isClosed: isClosed, closeMessage: closeMessage, updatedAt: new Date() }),
+                db.collection('settings').doc('infoBanner').set({ isActive: infoIsActive, message: infoMessage, updatedAt: new Date() }),
+                db.collection('settings').doc('meatSoldOut').set({ soldOutMeats, autoResetEnabled, autoResetAt, updatedAt: new Date() })
+            ]);
+
+            updateAutoResetSubText(autoResetAt, hasAnySoldOut);
+            if (autoResetAt) {
+                showAdminToast(`Gespeichert · Reset ${formatResetTimestamp(autoResetAt)}`);
+            } else {
+                showAdminToast('Erfolgreich gespeichert!');
+            }
+        } catch (e) {
+            alert('Fehler beim Speichern: ' + e.message);
+        }
+    }
+</script>
+</body>
+</html>
