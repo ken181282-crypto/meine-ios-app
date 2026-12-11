@@ -48,5 +48,15 @@ service cloud.firestore {
         && (resource == null || request.resource.data.times.hasAll(resource.data.times))
       );
     }
+
+    // ---- ROMA-APP (zweiter Laden, eigenständige App) ----
+    // Bleibt vorerst offen wie bisher, damit die Roma-App weiter funktioniert.
+    // TODO: Absichern, sobald die Roma-App wie die Döner-App umgebaut ist.
+    match /orders_roma/{docId} {
+      allow read, write: if true;
+    }
+    match /settings_roma/{docId} {
+      allow read, write: if true;
+    }
   }
 }
