@@ -3,14 +3,14 @@ rules_version = '2';
 // Firestore-Regeln für die Bestell-App (Döner Grill Imbiss)
 // Einfügen in: Firebase Console → Firestore Database → Regeln → alles ersetzen → Veröffentlichen
 //
-// WICHTIG: Unten bei ADMIN_EMAIL die E-Mail-Adresse eintragen, mit der du dich im Admin anmeldest.
+// Admin = das Konto doener.grill.imbiss@gmail.com (Anmeldung im Admin-Bereich)
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'ADMIN_EMAIL';
+        && request.auth.token.email == 'doener.grill.imbiss@gmail.com';
     }
 
     // Einstellungen (Ausverkauft, Urlaub, Info-Banner): jeder darf lesen, nur der Admin ändern

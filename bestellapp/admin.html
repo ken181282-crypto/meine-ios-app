@@ -2275,6 +2275,45 @@
         return `<div class="order-customer">${esc(o.customerName || '')}${phoneHtml}</div>`;
     }
 
+    // Datenschutz: Name & Telefon 30 Tage nach dem Abholtag automatisch aus Bestellungen entfernen.
+    // Umsatz- und Steuerdaten bleiben erhalten. Läuft bei jeder Admin-Anmeldung.
+    const CUSTOMER_DATA_RETENTION_DAYS = 30;
+    async function purgeOldCustomerData() {
+        try {
+            const now = new Date();
+            const cut = new Date(now.getFullYear(), now.getMonth(), now.getDate() - CUSTOMER_DATA_RETENTION_DAYS);
+            const cutoffStr = `${cut.getFullYear()}-${pad(cut.getMonth() + 1)}-${pad(cut.getDate())}`;
+            const stateRef = db.collection('settings').doc('privacyCleanup');
+            const stateDoc = await stateRef.get();
+            // nur den Zeitraum seit dem letzten Durchlauf prüfen (spart Lesezugriffe)
+            const fromStr = stateDoc.exists && stateDoc.data().doneBefore ? stateDoc.data().doneBefore : '2000-01-01';
+            if (fromStr >= cutoffStr) return;
+
+            const snap = await db.collection('orders')
+                .where('date', '>=', fromStr)
+                .where('date', '<', cutoffStr)
+                .get();
+            const toClean = [];
+            snap.forEach(doc => {
+                const o = doc.data();
+                if (o.customerName || o.customerPhone) toClean.push(doc.ref);
+            });
+            for (let i = 0; i < toClean.length; i += 400) {
+                const batch = db.batch();
+                toClean.slice(i, i + 400).forEach(ref => batch.update(ref, {
+                    customerName: firebase.firestore.FieldValue.delete(),
+                    customerPhone: firebase.firestore.FieldValue.delete(),
+                    customerDataRemovedAt: new Date()
+                }));
+                await batch.commit();
+            }
+            await stateRef.set({ doneBefore: cutoffStr, lastRunAt: new Date(), lastCleanedCount: toClean.length });
+            if (toClean.length > 0) console.log(`Datenschutz: Kundendaten aus ${toClean.length} alten Bestellungen entfernt.`);
+        } catch (e) {
+            console.error('Kundendaten konnten nicht automatisch gelöscht werden:', e);
+        }
+    }
+
     // Belegte Abholzeiten in eigene, öffentlich lesbare Liste übertragen (ohne Kundendaten)
     async function syncBookedSlots() {
         try {
@@ -2957,6 +2996,7 @@
             loadPanel();
             listenToTodayOrders();
             syncBookedSlots();
+            purgeOldCustomerData();
             initMonthSelector();
             loadMonthlyAccounting();
             checkAndSendAutoMonthlyReport();

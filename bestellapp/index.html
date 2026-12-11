@@ -311,6 +311,28 @@
             pointer-events: none;
             background: var(--fill);
         }
+        .maps-frame-wrap:has(.maps-consent) { pointer-events: auto; }
+        a.maps-footer { text-decoration: none; color: inherit; }
+        .maps-consent {
+            width: 100%;
+            height: 104px;
+            border: none;
+            background:
+                radial-gradient(circle at 50% 22%, var(--tint) 0 6px, transparent 7px),
+                repeating-linear-gradient(0deg, transparent 0 25px, var(--sep) 25px 26px),
+                repeating-linear-gradient(90deg, transparent 0 25px, var(--sep) 25px 26px),
+                var(--fill);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--label);
+        }
+        .maps-consent-title { background: var(--card-bg); padding: 5px 14px; border-radius: 999px; font-size: 0.9375rem; font-weight: 600; box-shadow: var(--shadow-seg); margin-top: 26px; }
+        .maps-consent-sub { font-size: 0.72rem; color: var(--label-2); background: var(--card-bg); padding: 1px 8px; border-radius: 999px; }
         .maps-frame-wrap iframe { width: 100%; height: 104px; border: 0; display: block; }
         .maps-footer {
             padding: 13px 16px;
@@ -1170,20 +1192,23 @@
         </div>
     </div>
 
-    <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=D%C3%B6ner+Grill+Imbiss+Oberbrechen&query_place_id=ChIJ81TCfovKvUcR_Gci0B3hAwc" target="_blank">
+    <div class="maps-link">
         <div class="maps-card">
-            <div class="maps-frame-wrap">
-                <iframe loading="lazy" title="Karte" src="https://maps.google.com/maps?q=D%C3%B6ner+Grill+Imbiss+Oberbrechen,+Frankfurter+Str.+2A,+65611+Brechen&t=&z=16&ie=UTF8&iwloc=&output=embed"></iframe>
+            <div class="maps-frame-wrap" id="mapsFrameWrap">
+                <button type="button" class="maps-consent" onclick="loadGoogleMap(true)">
+                    <span class="maps-consent-title">Karte anzeigen</span>
+                    <span class="maps-consent-sub">Daten werden dabei an Google übertragen</span>
+                </button>
             </div>
-            <div class="maps-footer">
+            <a class="maps-footer" href="https://www.google.com/maps/search/?api=1&query=D%C3%B6ner+Grill+Imbiss+Oberbrechen&query_place_id=ChIJ81TCfovKvUcR_Gci0B3hAwc" target="_blank" rel="noopener">
                 <div>
                     <div class="maps-title">Anfahrt</div>
                     <div class="maps-sub">In Google Maps öffnen</div>
                 </div>
                 <span class="maps-pill">Route</span>
-            </div>
+            </a>
         </div>
-    </a>
+    </div>
 
     <!-- KLEBRIGE KATEGORIEN-LEISTE -->
     <nav class="category-nav" id="categoryNav">
@@ -2800,6 +2825,15 @@
             console.error(e);
         }
     }
+
+    // Google Maps erst nach Zustimmung laden (Datenschutz). Die Zustimmung merkt sich das Gerät.
+    function loadGoogleMap(userClicked) {
+        const wrap = document.getElementById('mapsFrameWrap');
+        if (!wrap || wrap.querySelector('iframe')) return;
+        if (userClicked) { try { localStorage.setItem('doener_grill_maps_ok', '1'); } catch (e) {} }
+        wrap.innerHTML = '<iframe loading="lazy" title="Karte" src="https://maps.google.com/maps?q=D%C3%B6ner+Grill+Imbiss+Oberbrechen,+Frankfurter+Str.+2A,+65611+Brechen&t=&z=16&ie=UTF8&iwloc=&output=embed"></iframe>';
+    }
+    try { if (localStorage.getItem('doener_grill_maps_ok') === '1') loadGoogleMap(false); } catch (e) {}
 
     refreshCartPrices();
     updateCartBadge();
