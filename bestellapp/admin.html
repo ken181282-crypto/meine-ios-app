@@ -1433,6 +1433,9 @@
         margin: 22px 0 6px 0;
     }
 
+    .order-customer { font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin: 4px 0 6px 0; }
+    .kds-card .order-customer { padding: 0 16px; margin: 8px 0 0 0; font-size: 1.05rem; }
+
     /* Kategorie komplett ausverkauft (Pizza / Döner) */
     .category-header.with-toggle {
         display: flex;
@@ -2260,6 +2263,41 @@
 
     function pad(n) { return n.toString().padStart(2, '0'); }
 
+    // Daten aus Bestellungen kommen vom Kunden: vor dem Anzeigen immer entschärfen
+    function esc(str) {
+        return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function customerHtml(o) {
+        if (!o.customerName && !o.customerPhone) return '';
+        const tel = (o.customerPhone || '').replace(/[^0-9+]/g, '');
+        const phoneHtml = o.customerPhone ? ` · <a href="tel:${esc(tel)}" style="color:inherit;">${esc(o.customerPhone)}</a>` : '';
+        return `<div class="order-customer">${esc(o.customerName || '')}${phoneHtml}</div>`;
+    }
+
+    // Belegte Abholzeiten in eigene, öffentlich lesbare Liste übertragen (ohne Kundendaten)
+    async function syncBookedSlots() {
+        try {
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const snap = await db.collection('orders').where('date', '>=', todayStr).get();
+            const byDate = {};
+            snap.forEach(doc => {
+                const o = doc.data();
+                if (!o.date || !o.timeSlot) return;
+                (byDate[o.date] = byDate[o.date] || new Set()).add(o.timeSlot);
+            });
+            await Promise.all(Object.keys(byDate).map(date =>
+                db.collection('bookedSlots').doc(date).set({
+                    times: firebase.firestore.FieldValue.arrayUnion(...byDate[date]),
+                    updatedAt: new Date()
+                }, { merge: true })
+            ));
+        } catch (e) {
+            console.error('Abholzeiten konnten nicht abgeglichen werden:', e);
+        }
+    }
+
     function fmtEur(n) {
         return (+n || 0).toFixed(2).replace('.', ',') + ' €';
     }
@@ -2613,7 +2651,7 @@
             s.orders.forEach((o, i) => {
                 const b = o._tax;
                 const bg = (i % 2 === 1) ? '#f8fafc' : '#ffffff';
-                const cleanDesc = (o.itemsSummary || '').replace(/•\s*/g, '').replace(/\n/g, '<br>');
+                const cleanDesc = esc((o.itemsSummary || '').replace(/•\s*/g, '')).replace(/\n/g, '<br>');
                 const dateParts = (o.date || '').split('-');
                 const niceDate = dateParts.length === 3 ? `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}` : (o.date || '');
                 const txId = o.transactionId || 'PayPal-Online';
@@ -2625,7 +2663,7 @@
                             ${niceDate}<br><span style="color:#64748b; font-size:10px;">${o.timeSlot || ''}</span>
                         </td>
                         <td style="padding: 9px 6px; vertical-align: top; font-family: monospace; font-size: 10px;">
-                            <strong>${o.orderId || '-'}</strong><br>${txId}
+                            <strong>${esc(o.orderId || '-')}</strong><br>${esc(txId)}
                         </td>
                         <td style="padding: 9px 6px; vertical-align: top; text-transform: uppercase; font-size: 10px;">
                             PAYPAL
@@ -2918,6 +2956,7 @@
             document.getElementById('menuBurgerBtn').style.display = 'inline-flex';
             loadPanel();
             listenToTodayOrders();
+            syncBookedSlots();
             initMonthSelector();
             loadMonthlyAccounting();
             checkAndSendAutoMonthlyReport();
@@ -3358,16 +3397,16 @@
         if (Array.isArray(order.items) && order.items.length > 0) {
             return order.items.map(it => {
                 const q = it.qty || 1;
-                const opts = Array.isArray(it.options) ? it.options.filter(x => !x.startsWith('Einwegpfand')) : [];
+                const opts = Array.isArray(it.options) ? it.options.filter(x => !String(x).startsWith('Einwegpfand')) : [];
                 let tagsHtml = '';
                 if (opts.length > 0) {
-                    tagsHtml = `<div class="kds-tags">` + opts.map(opt => `<span class="${formatOptionTagClass(opt)}">${opt}</span>`).join('') + `</div>`;
+                    tagsHtml = `<div class="kds-tags">` + opts.map(opt => `<span class="${formatOptionTagClass(String(opt))}">${esc(opt)}</span>`).join('') + `</div>`;
                 } else {
                     tagsHtml = `<div class="kds-tags"><span class="kds-tag">Standard</span></div>`;
                 }
                 return `
                     <div class="kds-item-block">
-                        <div class="kds-item-title">${q}x ${it.name}</div>
+                        <div class="kds-item-title">${esc(q)}x ${esc(it.name)}</div>
                         ${tagsHtml}
                     </div>
                 `;
@@ -3382,10 +3421,10 @@
             if (parenIdx !== -1 && clean.endsWith(')')) {
                 const titlePart = clean.slice(0, parenIdx);
                 const optsPart = clean.slice(parenIdx + 2, -1).split(',').map(s => s.trim()).filter(Boolean);
-                const tagsHtml = `<div class="kds-tags">` + optsPart.map(opt => `<span class="${formatOptionTagClass(opt)}">${opt}</span>`).join('') + `</div>`;
-                return `<div class="kds-item-block"><div class="kds-item-title">${titlePart}</div>${tagsHtml}</div>`;
+                const tagsHtml = `<div class="kds-tags">` + optsPart.map(opt => `<span class="${formatOptionTagClass(opt)}">${esc(opt)}</span>`).join('') + `</div>`;
+                return `<div class="kds-item-block"><div class="kds-item-title">${esc(titlePart)}</div>${tagsHtml}</div>`;
             }
-            return `<div class="kds-item-block"><div class="kds-item-title">${clean}</div></div>`;
+            return `<div class="kds-item-block"><div class="kds-item-title">${esc(clean)}</div></div>`;
         }).join('');
     }
 
@@ -3430,21 +3469,22 @@
                         <div class="kds-time-wrap">
                             <span class="kds-time-label">Abholung</span>
                             <div class="kds-time-row">
-                                <div class="kds-time">${o.timeSlot || 'Sofort'}</div>
+                                <div class="kds-time">${esc(o.timeSlot || 'Sofort')}</div>
                                 ${cdHtml}
                             </div>
                         </div>
-                        <div class="kds-order-id">${o.orderId || '#---'}</div>
+                        <div class="kds-order-id">${esc(o.orderId || '#---')}</div>
                     </div>
+                    ${customerHtml(o)}
                     <div class="kds-body">
                         ${itemsHtml}
                     </div>
                     <div class="kds-foot">
                         <div class="kds-total-line">
                             <span>Bezahlt per PayPal</span>
-                            <strong>${o.total || ''}</strong>
+                            <strong>${esc(o.total || '')}</strong>
                         </div>
-                        <button type="button" class="kds-done-btn ${isDone ? 'reopen' : ''}" onclick="toggleOrderDoneStatus('${o._docId}', '${o.status || 'open'}')">
+                        <button type="button" class="kds-done-btn ${isDone ? 'reopen' : ''}" onclick="toggleOrderDoneStatus('${esc(o._docId)}', '${o.status === 'completed' ? 'completed' : 'open'}')">
                             ${isDone ? 'Wieder öffnen' : 'Als erledigt abhaken'}
                         </button>
                     </div>
@@ -3520,17 +3560,18 @@
             listEl.innerHTML = '';
             orders.forEach(o => {
                 const isDone = o.status === 'completed';
-                const itemsHtml = o.itemsSummary ? `<div class="order-card-items" style="${isDone ? 'text-decoration:line-through; opacity:0.6;' : ''}">${o.itemsSummary}</div>` : '';
+                const itemsHtml = o.itemsSummary ? `<div class="order-card-items" style="${isDone ? 'text-decoration:line-through; opacity:0.6;' : ''}">${esc(o.itemsSummary)}</div>` : '';
                 const totalHtml = o.total ? ` · ${o.total}` : '';
                 listEl.innerHTML += `
                     <div class="order-card" style="${isDone ? 'opacity:0.65;' : ''}">
                         <div class="order-card-top">
-                            <span>${o.timeSlot || 'Sofort'}</span>
-                            <span style="color:var(--primary);">${o.orderId || ''}${totalHtml}</span>
+                            <span>${esc(o.timeSlot || 'Sofort')}</span>
+                            <span style="color:var(--primary);">${esc(o.orderId || '')}${esc(totalHtml)}</span>
                         </div>
+                        ${customerHtml(o)}
                         ${itemsHtml}
                         <div style="margin-top:8px; display:flex; justify-content:flex-end;">
-                            <button type="button" onclick="toggleOrderDoneStatus('${o._docId}', '${o.status || 'open'}')" style="border:1px solid #cbd5e1; padding:5px 10px; border-radius:8px; font-size:0.75rem; font-weight:700; cursor:pointer; background:#ffffff; color:var(--text-main); font-family:inherit;">
+                            <button type="button" onclick="toggleOrderDoneStatus('${esc(o._docId)}', '${o.status === 'completed' ? 'completed' : 'open'}')" style="border:1px solid #cbd5e1; padding:5px 10px; border-radius:8px; font-size:0.75rem; font-weight:700; cursor:pointer; background:#ffffff; color:var(--text-main); font-family:inherit;">
                                 ${isDone ? '↺ Wieder öffnen' : '✓ Erledigt'}
                             </button>
                         </div>

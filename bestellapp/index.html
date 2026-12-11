@@ -1099,6 +1099,7 @@
 
         .cart-sheet .settings-box { margin-top: 0; border-radius: 18px; box-shadow: 0 0 0 0.5px rgba(60,60,67,0.10); }
         .cart-sheet .settings-title { display: block; }
+        .input-error { box-shadow: 0 0 0 2px var(--danger) !important; }
         .pickup-note { margin-top: 10px; font-size: 0.8125rem; color: var(--label-2); }
         .cart-sheet .tip-pills { margin-bottom: 10px; }
 
@@ -1386,6 +1387,14 @@
                     <span aria-hidden="true">+</span> Weitere Gerichte hinzufügen
                 </button>
 
+                <div class="modal-section-title">Deine Angaben</div>
+                <div class="settings-box customer-box">
+                    <label class="settings-title" for="customerName">Name für die Abholung</label>
+                    <input type="text" id="customerName" class="time-select" autocomplete="name" maxlength="60" placeholder="z. B. Max Mustermann" oninput="saveCustomerData()">
+                    <label class="settings-title" for="customerPhone" style="margin-top: 12px;">Telefon für Rückfragen</label>
+                    <input type="tel" id="customerPhone" class="time-select" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="z. B. 0171 1234567" oninput="saveCustomerData()">
+                </div>
+
                 <div class="modal-section-title">Abholung</div>
                 <div class="settings-box">
                     <div class="settings-row">
@@ -1446,6 +1455,7 @@
             <div class="confirm-box-name">Döner Grill Imbiss</div>
             <div class="confirm-box-sub">Frankfurter Straße 2a, 65611 Brechen</div>
             <div class="confirm-pickup" id="confirmPickupTimeDisplay">Abholung: Heute</div>
+            <div class="confirm-box-sub" id="confirmCustomerDisplay" style="margin-top: 4px;"></div>
         </div>
 
         <div class="confirm-label">Deine Bestellung</div>
@@ -1504,10 +1514,95 @@
         }
     } catch (e) { console.error(e); }
 
+    // ---------- Kundendaten (Name & Telefon) ----------
+    function getCustomerData() {
+        const name = (document.getElementById('customerName')?.value || '').trim();
+        const phone = (document.getElementById('customerPhone')?.value || '').trim();
+        return { name, phone };
+    }
+
+    function saveCustomerData() {
+        const { name, phone } = getCustomerData();
+        document.getElementById('customerName')?.classList.remove('input-error');
+        document.getElementById('customerPhone')?.classList.remove('input-error');
+        try { localStorage.setItem('doener_grill_customer', JSON.stringify({ name, phone })); } catch (e) {}
+    }
+
+    function loadCustomerData() {
+        try {
+            const data = JSON.parse(localStorage.getItem('doener_grill_customer') || '{}');
+            if (data.name) document.getElementById('customerName').value = data.name;
+            if (data.phone) document.getElementById('customerPhone').value = data.phone;
+        } catch (e) {}
+    }
+
+    // Gibt eine Fehlermeldung zurück oder '' wenn alles passt
+    function validateCustomerData() {
+        const { name, phone } = getCustomerData();
+        const nameEl = document.getElementById('customerName');
+        const phoneEl = document.getElementById('customerPhone');
+        if (name.length < 2) { nameEl.classList.add('input-error'); return 'Bitte gib deinen Namen für die Abholung an.'; }
+        const digits = phone.replace(/\D/g, '');
+        if (!/^[0-9+()\/\-\s]+$/.test(phone) || digits.length < 6 || digits.length > 15) {
+            phoneEl.classList.add('input-error');
+            return 'Bitte gib eine gültige Telefonnummer an.';
+        }
+        return '';
+    }
+
+    function escHtml(str) {
+        return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     function saveCartToStorage() {
         try {
             localStorage.setItem('doener_grill_cart', JSON.stringify(cart));
         } catch (e) { console.error(e); }
+    }
+
+    // Aktuelle Grundpreise direkt aus der Speisekarte lesen
+    let menuPriceCache = null;
+    function getMenuPrices() {
+        if (menuPriceCache) return menuPriceCache;
+        menuPriceCache = {};
+        document.querySelectorAll('.item-card[data-item]').forEach(card => {
+            const m = (card.getAttribute('onclick') || '').match(/,\s*([0-9]+(?:\.[0-9]+)?)\s*,\s*'([a-z_]+)'\s*\)\s*$/);
+            if (m) menuPriceCache[card.dataset.item] = { price: parseFloat(m[1]), cat: m[2] };
+        });
+        return menuPriceCache;
+    }
+
+    // Rechnet jeden Warenkorb-Artikel mit den aktuellen Preisen neu.
+    // Gibt true zurück, wenn sich etwas geändert hat (Preis neu oder Artikel entfernt).
+    function refreshCartPrices() {
+        const prices = getMenuPrices();
+        if (Object.keys(prices).length === 0) return false;
+        let changed = false;
+        const removed = [];
+        cart = cart.filter(item => {
+            const entry = prices[item.name];
+            if (!entry) { removed.push(item.name); changed = true; return false; }
+            const optionPrices = {};
+            (categoryOptions[entry.cat] || []).forEach(o => { if (!o.isHeader) optionPrices[o.label] = o.price || 0; });
+            const extras = (item.options || []).reduce((sum, label) => sum + (optionPrices[label] || 0), 0);
+            const newPrice = +(entry.price + extras).toFixed(2);
+            if (Math.abs(newPrice - item.price) > 0.001) { item.price = newPrice; changed = true; }
+            if (item.cat !== entry.cat) item.cat = entry.cat;
+            return true;
+        });
+        // gleiche Artikel nach der Aktualisierung zusammenführen
+        const merged = [];
+        cart.forEach(item => {
+            const key = item.options.join(' | ');
+            const same = merged.find(m => m.name === item.name && m.options.join(' | ') === key);
+            if (same) { same.qty = (same.qty || 1) + (item.qty || 1); } else { merged.push(item); }
+        });
+        cart = merged;
+        if (changed) {
+            saveCartToStorage();
+            if (removed.length > 0) showToast(`Nicht mehr im Angebot: ${removed.join(', ')}`, true);
+        }
+        return changed;
     }
 
     function getTotalCartCount() {
@@ -1866,8 +1961,10 @@
         bookedSlots = [];
         if (!db) return;
         try {
-            const snapshot = await db.collection('orders').where('date', '==', dateStr).get();
-            snapshot.forEach(doc => { bookedSlots.push(doc.data().timeSlot); });
+            // Nur die belegten Uhrzeiten lesen – die Bestellungen selbst sind nicht mehr öffentlich
+            const doc = await db.collection('bookedSlots').doc(dateStr).get();
+            const times = doc.exists && Array.isArray(doc.data().times) ? doc.data().times : [];
+            bookedSlots.push(...times);
         } catch (e) { console.error(e); }
     }
 
@@ -2282,6 +2379,8 @@
 
     async function openCart() {
         if (isStoreClosed) return;
+        refreshCartPrices();
+        loadCustomerData();
         document.getElementById('cartModal').classList.add('active');
         document.documentElement.classList.add('modal-open');
 
@@ -2382,6 +2481,17 @@
                     showToast('Dein Warenkorb ist leer.', true);
                     return actions.reject();
                 }
+                const customerError = validateCustomerData();
+                if (customerError) {
+                    showToast(customerError, true);
+                    document.querySelector('.customer-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return actions.reject();
+                }
+                if (refreshCartPrices()) {
+                    openCart();
+                    showToast('Preise wurden aktualisiert. Bitte prüfe deinen Warenkorb.', true);
+                    return actions.reject();
+                }
                 const soldOutInCart = cart.filter(it => isItemEffectivelySoldOut(it.name)).map(it => it.name);
                 if (soldOutInCart.length > 0) {
                     showToast(`Leider ausverkauft: ${soldOutInCart.join(', ')}. Bitte aus dem Warenkorb entfernen.`, true);
@@ -2427,6 +2537,7 @@
                 const day = orderableDays[document.getElementById('daySelect').value];
                 const time = document.getElementById('timeSelect').value;
                 const orderId = '#' + Math.floor(100 + Math.random() * 900);
+                const customer = getCustomerData();
 
                 let itemsOnlyText = '';
                 cart.forEach(it => {
@@ -2466,6 +2577,14 @@
                 let orderSaveFailed = false;
                 if (db) {
                     try {
+                        await db.collection('bookedSlots').doc(day.dateKey).set({
+                            times: firebase.firestore.FieldValue.arrayUnion(time),
+                            updatedAt: new Date()
+                        }, { merge: true });
+                    } catch (e) { console.error('Abholzeit konnte nicht reserviert werden:', e); }
+                }
+                if (db) {
+                    try {
                     await db.collection('orders').add({
                         orderId,
                         transactionId: details.id || '',
@@ -2482,6 +2601,8 @@
                         net19,
                         tax19,
                         tipAmount: safeTip,
+                        customerName: customer.name.slice(0, 60),
+                        customerPhone: customer.phone.slice(0, 30),
                         status: 'open',
                         items: cart.map(it => ({
                             name: it.name,
@@ -2501,7 +2622,7 @@
                     }
                 }
 
-                let orderText = `Bestellung ${orderId}\nTransaktions-ID: ${details.id || '-'}\nAbholung: ${day.label} um ${time}\nZahlung: PayPal\n\n`;
+                let orderText = `Bestellung ${orderId}\nName: ${customer.name}\nTelefon: ${customer.phone}\nTransaktions-ID: ${details.id || '-'}\nAbholung: ${day.label} um ${time}\nZahlung: PayPal\n\n`;
                 cart.forEach(it => {
                     const q = it.qty || 1;
                     const opts = it.options && it.options.length > 0 ? ` (${it.options.join(', ')})` : '';
@@ -2531,6 +2652,7 @@
                 document.getElementById('whatsappSendBtn').href = waUrl;
                 
                 document.getElementById('confirmPickupTimeDisplay').innerText = `Abholung: ${day.label} um ${time}`;
+                document.getElementById('confirmCustomerDisplay').innerText = `Bestellung ${orderId} · auf den Namen ${customer.name}`;
                 
                 let itemsHtml = '';
                 cart.forEach(it => {
@@ -2678,6 +2800,7 @@
         }
     }
 
+    refreshCartPrices();
     updateCartBadge();
     renderRepeatOrderCard();
     updateLiveOpenBadge();

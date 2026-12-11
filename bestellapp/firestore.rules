@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// Firestore-Regeln für die Bestell-App (Döner Grill Imbiss)
+// Einfügen in: Firebase Console → Firestore Database → Regeln → alles ersetzen → Veröffentlichen
+//
+// WICHTIG: Unten bei ADMIN_EMAIL die E-Mail-Adresse eintragen, mit der du dich im Admin anmeldest.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'ADMIN_EMAIL';
+    }
+
+    // Einstellungen (Ausverkauft, Urlaub, Info-Banner): jeder darf lesen, nur der Admin ändern
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Bestellungen: Kunden dürfen nur neue anlegen. Lesen/Ändern/Löschen nur der Admin.
+    match /orders/{orderId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.status == 'open'
+        && request.resource.data.date is string
+        && request.resource.data.timeSlot is string
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 50
+        && request.resource.data.totalNum is number
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() >= 2
+        && request.resource.data.customerName.size() <= 60
+        && request.resource.data.customerPhone is string
+        && request.resource.data.customerPhone.size() <= 30;
+    }
+
+    // Belegte Abholzeiten (ohne Kundendaten): jeder darf lesen.
+    // Kunden dürfen nur Zeiten hinzufügen, aber keine entfernen.
+    match /bookedSlots/{dateKey} {
+      allow read: if true;
+      allow delete: if isAdmin();
+      allow create, update: if isAdmin() || (
+        request.resource.data.keys().hasOnly(['times', 'updatedAt'])
+        && request.resource.data.times is list
+        && request.resource.data.times.size() <= 80
+        && (resource == null || request.resource.data.times.hasAll(resource.data.times))
+      );
+    }
+  }
+}
