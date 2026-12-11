@@ -646,12 +646,6 @@
             transition: background-color 0.15s ease, transform 0.15s ease;
         }
         .primary-btn:active { background: var(--tint-press); transform: scale(0.985); }
-        #addToCartBtn {
-            position: sticky;
-            bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-            z-index: 5;
-            box-shadow: 0 0 0 12px var(--bg), 0 44px 0 12px var(--bg), 0 -14px 20px 12px var(--bg);
-        }
 
         .whatsapp-btn {
             display: flex;
@@ -1023,6 +1017,120 @@
                 linear-gradient(#000, #000) center / 1.8px 11px no-repeat,
                 var(--label); }
         }
+
+        /* ============================================================
+           SHEETS MIT FESTEM KOPF & FUSS (Produkt + Warenkorb)
+           ============================================================ */
+        .modal-content.sheet-flex {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 0;
+            height: auto;
+        }
+        .sheet-top { flex-shrink: 0; padding: 10px 16px 0 16px; }
+        .sheet-top .modal-header { margin-bottom: 6px; }
+        .sheet-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            padding: 0 16px 20px 16px;
+        }
+        .cart-sheet .sheet-scroll { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+        .sheet-footer {
+            flex-shrink: 0;
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) 16px;
+            background: var(--bg);
+            border-top: 0.5px solid var(--sep);
+        }
+        .sheet-footer .primary-btn { margin-top: 0; }
+        html.modal-open, html.modal-open body { overflow: hidden; }
+
+        .modal-section-hint {
+            font-size: 0.9375rem;
+            color: var(--label);
+            font-weight: 500;
+            margin: -3px 0 9px 16px;
+        }
+
+        /* ---------- WARENKORB (an Speisekarte angepasst) ---------- */
+        .floating-cart {
+            border: none;
+            border-radius: 16px;
+            justify-content: space-between;
+            padding: 0 18px 0 14px;
+            font-family: inherit;
+            box-shadow: 0 10px 28px rgba(158, 28, 28, 0.28), 0 2px 6px rgba(0, 0, 0, 0.10);
+        }
+        .floating-cart .fc-label { flex: 1; text-align: left; }
+        .floating-cart .fc-total { font-variant-numeric: tabular-nums; }
+        .cart-badge { background: rgba(255, 255, 255, 0.22); color: #ffffff; min-width: 28px; height: 28px; border-radius: 9px; }
+
+        .cart-sheet .modal-section-title:first-child { margin-top: 8px; }
+        .cart-items-list { box-shadow: 0 0 0 0.5px rgba(60,60,67,0.10); border-radius: 18px; }
+        .cart-items-list:has(.empty-cart-state) { box-shadow: none; }
+        .cart-item { align-items: flex-start; padding: 15px 14px 15px 16px; }
+        .cart-item-right { gap: 12px; }
+        .qty-controls { border-radius: 999px; padding: 2px; }
+        .qty-btn { width: 32px; height: 30px; border-radius: 999px; color: var(--label); }
+        .qty-btn.remove-btn { color: var(--danger); }
+        .cart-item-soldout { display: inline-block; margin-top: 6px; font-size: 0.75rem; font-weight: 600; color: var(--danger); background: var(--danger-soft); padding: 3px 9px; border-radius: 999px; }
+
+        .cart-more-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            height: 46px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 14px;
+            background: var(--tint-soft);
+            color: var(--tint);
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cart-more-btn span { font-size: 1.2rem; line-height: 1; }
+        .cart-more-btn:active { transform: scale(0.985); }
+
+        .cart-sheet .settings-box { margin-top: 0; border-radius: 18px; box-shadow: 0 0 0 0.5px rgba(60,60,67,0.10); }
+        .cart-sheet .settings-title { display: block; }
+        .pickup-note { margin-top: 10px; font-size: 0.8125rem; color: var(--label-2); }
+        .cart-sheet .tip-pills { margin-bottom: 10px; }
+
+        .cart-summary {
+            background: var(--card-bg);
+            border-radius: 18px;
+            box-shadow: 0 0 0 0.5px rgba(60,60,67,0.10);
+            padding: 14px 16px;
+            font-variant-numeric: tabular-nums;
+        }
+        .sum-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.9375rem; color: var(--label-2); padding: 3px 0; }
+        .sum-row.total { color: var(--label); font-weight: 600; font-size: 1.0625rem; margin-top: 8px; padding-top: 11px; border-top: 0.5px solid var(--sep); }
+        .sum-row.total .cart-total-val { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+        .sum-note { font-size: 0.75rem; color: var(--label-2); margin-top: 6px; }
+
+        .cart-sheet #paypal-button-container { margin-top: 0; }
+
+        /* ---------- KATEGORIE AUSVERKAUFT ---------- */
+        .cat-soldout-pill {
+            display: none;
+            margin-left: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--danger);
+            background: var(--danger-soft);
+            padding: 3px 9px;
+            border-radius: 999px;
+            vertical-align: middle;
+            letter-spacing: 0;
+        }
+        .section-header.cat-out .cat-soldout-pill { display: inline-block; }
+        .cat-pill.cat-out { opacity: 0.5; text-decoration: line-through; }
     </style>
 </head>
 <body>
@@ -1112,6 +1220,9 @@
         <button type="button" class="item-card" data-item="Currywurst Pommes" onclick="openItem('Currywurst Pommes', 7.50, 'currywurst_pommes')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Currywurst Pommes</span><span class="item-allergens">2, b, c, d, e, i</span></span><span class="price-tag">7,50 €</span></button>
         <button type="button" class="item-card" data-item="Currywurst Pommes + 1 Brötchen" onclick="openItem('Currywurst Pommes + 1 Brötchen', 8.00, 'currywurst_pommes')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Currywurst Pommes + 1 Brötchen</span><span class="item-allergens">2, b, c, d, e, i</span></span><span class="price-tag">8,00 €</span></button>
         <button type="button" class="item-card" data-item="Currywurst doppelt + Pommes" onclick="openItem('Currywurst doppelt + Pommes', 13.00, 'currywurst_pommes')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Currywurst doppelt + Pommes</span><span class="item-allergens">2, b, c, d, e, i</span></span><span class="price-tag">13,00 €</span></button>
+        <button type="button" class="item-card" data-item="Rindswurst + Pommes" onclick="openItem('Rindswurst + Pommes', 7.00, 'pommes_saucen')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Rindswurst + Pommes</span><span class="item-allergens">1, 2, 3, 5, 6, 7, d, e, h</span></span><span class="price-tag">7,00 €</span></button>
+        <button type="button" class="item-card" data-item="Rindscurry" onclick="openItem('Rindscurry', 5.50, 'currywurst')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Rindscurry</span><span class="item-allergens">1, 2, 3, 5, 6, 7, b, c, d, e, h, i</span></span><span class="price-tag">5,50 €</span></button>
+        <button type="button" class="item-card" data-item="Rindscurry + Pommes" onclick="openItem('Rindscurry + Pommes', 7.50, 'currywurst_pommes')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Rindscurry + Pommes</span><span class="item-allergens">1, 2, 3, 5, 6, 7, b, c, d, e, h, i</span></span><span class="price-tag">7,50 €</span></button>
     </div>
 
     <!-- 2. BURGER -->
@@ -1139,6 +1250,7 @@
         <button type="button" class="item-card" data-item="Hackbraten + Pommes" onclick="openItem('Hackbraten + Pommes', 10.50, 'pommes_saucen')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Hackbraten + Pommes</span><span class="item-allergens">4, a, d</span></span><span class="price-tag">10,50 €</span></button>
         <button type="button" class="item-card" data-item="Chicken Nuggets 6 Stk." onclick="openItem('Chicken Nuggets 6 Stk.', 6.00, 'standard')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Chicken Nuggets 6 Stk.</span><span class="item-allergens">4, 5</span></span><span class="price-tag">6,00 €</span></button>
         <button type="button" class="item-card" data-item="Chicken Nuggets 6 Stk. + Pommes" onclick="openItem('Chicken Nuggets 6 Stk. + Pommes', 8.50, 'pommes_saucen')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Chicken Nuggets 6 Stk. + Pommes</span><span class="item-allergens">4, 5</span></span><span class="price-tag">8,50 €</span></button>
+        <button type="button" class="item-card" data-item="Brötchen" onclick="openItem('Brötchen', 0.50, 'standard')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Brötchen</span><span class="item-allergens">4</span></span><span class="price-tag">0,50 €</span></button>
     </div>
 
     <!-- 4. VEGETARISCH -->
@@ -1231,64 +1343,91 @@
 
 <!-- MODAL ARTIKELAUSWAHL -->
 <div class="modal-overlay" id="itemModal" onclick="closeModal(event, 'itemModal')">
-    <div class="modal-content" onclick="event.stopPropagation()">
-        <div class="sheet-handle"></div>
-        <div class="modal-header">
-            <div>
-                <div class="modal-title" id="modalTitle">Produkt</div>
-                <div class="modal-price" id="modalPrice">0,00 €</div>
+    <div class="modal-content sheet-flex" onclick="event.stopPropagation()">
+        <div class="sheet-top">
+            <div class="sheet-handle"></div>
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title" id="modalTitle">Produkt</div>
+                    <div class="modal-price" id="modalPrice">0,00 €</div>
+                </div>
+                <button type="button" class="close-btn" onclick="forceCloseModal('itemModal')" aria-label="Schließen">✕</button>
             </div>
-            <button type="button" class="close-btn" onclick="forceCloseModal('itemModal')">✕</button>
         </div>
-        <div id="optionsContainer"></div>
-        <button type="button" class="primary-btn" id="addToCartBtn" onclick="addToCart()">In den Warenkorb</button>
+        <div class="sheet-scroll" id="itemSheetScroll">
+            <div id="optionsContainer"></div>
+        </div>
+        <div class="sheet-footer">
+            <button type="button" class="primary-btn" id="addToCartBtn" onclick="addToCart()">In den Warenkorb</button>
+        </div>
     </div>
 </div>
 
 <!-- MODAL WARENKORB -->
 <div class="modal-overlay" id="cartModal" onclick="closeModal(event, 'cartModal')">
-    <div class="modal-content" onclick="event.stopPropagation()">
-        <div class="sheet-handle"></div>
-        <div class="modal-header">
-            <div class="modal-title">Deine Bestellung</div>
-            <button type="button" class="close-btn" onclick="forceCloseModal('cartModal')">✕</button>
-        </div>
-
-        <div id="cartItemsContainer" class="cart-items-list"></div>
-
-        <div class="cart-total-row" id="cartTotalRow">
-            <span class="cart-total-label">Gesamtbetrag</span>
-            <span class="cart-total-val" id="cartTotalPrice">0,00 €</span>
-        </div>
-
-        <div class="settings-box" id="checkoutSettings">
-            <div class="settings-row">
+    <div class="modal-content sheet-flex cart-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-top">
+            <div class="sheet-handle"></div>
+            <div class="modal-header">
                 <div>
-                    <div class="settings-title">Abholtag</div>
-                    <select id="daySelect" class="time-select" onchange="onDayChange()"></select>
+                    <div class="modal-title">Warenkorb</div>
+                    <div class="modal-price" id="cartSubline">Abholung in Brechen</div>
                 </div>
-                <div>
-                    <div class="settings-title">Abholzeit</div>
-                    <select id="timeSelect" class="time-select"></select>
-                </div>
+                <button type="button" class="close-btn" onclick="forceCloseModal('cartModal')" aria-label="Schließen">✕</button>
             </div>
-
-            <div class="settings-title" style="margin-top: 16px;">Trinkgeld für das Team</div>
-            <div class="tip-pills">
-                <button type="button" class="tip-pill active" id="tipBtn0" onclick="selectPresetTip(0)">Keins</button>
-                <button type="button" class="tip-pill" id="tipBtn1" onclick="selectPresetTip(1)">+ 1,00 €</button>
-                <button type="button" class="tip-pill" id="tipBtn2" onclick="selectPresetTip(2)">+ 2,00 €</button>
-                <button type="button" class="tip-pill" id="tipBtn3" onclick="selectPresetTip(3)">+ 3,00 €</button>
-            </div>
-            <input type="text" inputmode="decimal" id="customTipInput" class="time-select" placeholder="Anderer Betrag, z. B. 1,50" oninput="setCustomTip(this.value)">
         </div>
 
-        <div id="paypal-loader" class="paypal-loader-container" style="display: none;">
-            <div class="minimal-spinner"></div>
-            Zahlungssystem wird geladen...
-        </div>
+        <div class="sheet-scroll">
+            <div class="modal-section-title" id="cartItemsTitle">Deine Artikel</div>
+            <div id="cartItemsContainer" class="cart-items-list"></div>
 
-        <div id="paypal-button-container"></div>
+            <div id="checkoutSettings">
+                <button type="button" class="cart-more-btn" onclick="forceCloseModal('cartModal')">
+                    <span aria-hidden="true">+</span> Weitere Gerichte hinzufügen
+                </button>
+
+                <div class="modal-section-title">Abholung</div>
+                <div class="settings-box">
+                    <div class="settings-row">
+                        <div>
+                            <label class="settings-title" for="daySelect">Tag</label>
+                            <select id="daySelect" class="time-select" onchange="onDayChange()"></select>
+                        </div>
+                        <div>
+                            <label class="settings-title" for="timeSelect">Uhrzeit</label>
+                            <select id="timeSelect" class="time-select"></select>
+                        </div>
+                    </div>
+                    <div class="pickup-note">Frankfurter Straße 2a, 65611 Brechen</div>
+                </div>
+
+                <div class="modal-section-title">Trinkgeld für das Team</div>
+                <div class="settings-box">
+                    <div class="tip-pills">
+                        <button type="button" class="tip-pill active" id="tipBtn0" onclick="selectPresetTip(0)">Keins</button>
+                        <button type="button" class="tip-pill" id="tipBtn1" onclick="selectPresetTip(1)">1 €</button>
+                        <button type="button" class="tip-pill" id="tipBtn2" onclick="selectPresetTip(2)">2 €</button>
+                        <button type="button" class="tip-pill" id="tipBtn3" onclick="selectPresetTip(3)">3 €</button>
+                    </div>
+                    <input type="text" inputmode="decimal" id="customTipInput" class="time-select" placeholder="Anderer Betrag, z. B. 1,50" oninput="setCustomTip(this.value)" aria-label="Anderer Trinkgeld-Betrag">
+                </div>
+
+                <div class="modal-section-title">Übersicht</div>
+                <div class="cart-summary" id="cartTotalRow">
+                    <div class="sum-row"><span>Zwischensumme</span><span id="cartSubtotal">0,00 €</span></div>
+                    <div class="sum-row" id="cartTipRow" style="display:none;"><span>Trinkgeld</span><span id="cartTipVal">0,00 €</span></div>
+                    <div class="sum-row total"><span>Gesamt</span><span class="cart-total-val" id="cartTotalPrice">0,00 €</span></div>
+                    <div class="sum-note">inkl. MwSt. · Bezahlung sicher über PayPal</div>
+                </div>
+
+                <div class="modal-section-title">Bezahlen</div>
+                <div id="paypal-loader" class="paypal-loader-container" style="display: none;">
+                    <div class="minimal-spinner"></div>
+                    Zahlungssystem wird geladen...
+                </div>
+                <div id="paypal-button-container"></div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -1321,11 +1460,11 @@
 
 <div id="toastContainer" class="toast-container"></div>
 
-<div class="floating-cart" id="floatingCart" onclick="openCart()">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-    <span>Warenkorb</span>
-    <div class="cart-badge" id="cartCount">0</div>
-</div>
+<button type="button" class="floating-cart" id="floatingCart" onclick="openCart()">
+    <span class="cart-badge" id="cartCount">0</span>
+    <span class="fc-label">Warenkorb ansehen</span>
+    <span class="fc-total" id="floatingCartTotal">0,00 €</span>
+</button>
 
 <script>
     const firebaseConfig = {
@@ -1349,6 +1488,7 @@
     let soldOutItems = [];
     let soldOutMeats = [];
     let soldOutAutoResetAt = null;
+    let soldOutCategories = [];
     let meatAutoResetAt = null;
     let isStoreClosed = false;
 
@@ -1374,15 +1514,34 @@
         return cart.reduce((sum, item) => sum + (item.qty || 1), 0);
     }
 
+    function formatEur(n) { return (+n || 0).toFixed(2).replace('.', ',') + ' €'; }
+
+    function getCartSubtotal() {
+        return cart.reduce((sum, item) => sum + item.price * (item.qty || 1), 0);
+    }
+
     function updateCartBadge() {
         const count = getTotalCartCount();
         document.getElementById('cartCount').innerText = count;
+        const fcTotal = document.getElementById('floatingCartTotal');
+        if (fcTotal) fcTotal.innerText = formatEur(getCartSubtotal());
         document.getElementById('floatingCart').style.display = (count > 0 && !isStoreClosed) ? 'flex' : 'none';
     }
 
     function getEffectiveSoldOutItems() {
         if (soldOutAutoResetAt && Date.now() >= soldOutAutoResetAt) return [];
         return soldOutItems;
+    }
+
+    function getEffectiveSoldOutCategories() {
+        if (soldOutAutoResetAt && Date.now() >= soldOutAutoResetAt) return [];
+        return soldOutCategories;
+    }
+
+    // Zu welcher Kategorie (Abschnitt der Speisekarte) gehört ein Gericht?
+    function getItemCategory(itemName) {
+        const card = Array.from(document.querySelectorAll('.item-card[data-item]')).find(c => c.dataset.item === itemName);
+        return card && card.parentElement ? card.parentElement.id : null;
     }
 
     function getEffectiveSoldOutMeats() {
@@ -1399,6 +1558,8 @@
         const items = getEffectiveSoldOutItems();
         const meats = getEffectiveSoldOutMeats();
         if (items.includes(itemName)) return true;
+        const cats = getEffectiveSoldOutCategories();
+        if (cats.length > 0 && cats.includes(getItemCategory(itemName))) return true;
         if (meats.includes('Hähnchenfleisch') && chickenDoenerList.includes(itemName)) return true;
         if (meats.includes('Steak-Fleisch') && steakDoenerList.includes(itemName)) return true;
         if (isBothMeatsSoldOut() && doenerCheckList.includes(itemName)) return true;
@@ -1410,12 +1571,26 @@
             const isSoldOut = isItemEffectivelySoldOut(card.dataset.item);
             card.classList.toggle('sold-out', isSoldOut);
         });
+        // Kategorie komplett ausverkauft (z. B. Pizza oder Döner) im Kopf + in der Leiste markieren
+        const cats = getEffectiveSoldOutCategories();
+        document.querySelectorAll('.section-header[id^="sec_"]').forEach(header => {
+            const catId = header.id.replace('sec_', '');
+            const isOut = cats.includes(catId);
+            const title = header.querySelector('.section-title');
+            if (isOut && title && !title.querySelector('.cat-soldout-pill')) {
+                title.insertAdjacentHTML('beforeend', '<span class="cat-soldout-pill">Heute ausverkauft</span>');
+            }
+            header.classList.toggle('cat-out', isOut);
+            const pill = document.querySelector(`.cat-pill[data-target="${catId}"]`);
+            if (pill) pill.classList.toggle('cat-out', isOut);
+        });
     }
 
     if (db) {
         db.collection('settings').doc('soldout').onSnapshot(doc => {
             const data = doc.exists ? doc.data() : {};
             soldOutItems = Array.isArray(data.items) ? data.items : [];
+            soldOutCategories = Array.isArray(data.categories) ? data.categories : [];
             soldOutAutoResetAt = (data.autoResetEnabled !== false && typeof data.autoResetAt === 'number') ? data.autoResetAt : null;
             applySoldOutState();
         }, err => console.error(err));
@@ -1510,7 +1685,7 @@
     ];
 
     const baseDoenerIngredients = [
-        { isHeader: true, label: 'Zutaten & Saucen' },
+        { isHeader: true, label: 'Zutaten & Saucen', hint: 'Wähle, was in deinen Döner soll' },
         { id: 'd1', label: 'Weißkraut', price: 0, checked: false, isSalad: true },
         { id: 'd2', label: 'Eisbergsalat', price: 0, checked: false, isSalad: true },
         { id: 'd3', label: 'Zwiebeln', price: 0, checked: false, isSalad: true },
@@ -1564,7 +1739,7 @@
         steak_doener: [ ...steakBreadOptions, ...baseDoenerIngredients, { id: 'd_wf', label: 'Weniger Fleisch', price: 0, checked: false } ],
         menu_steak_doener: [
             ...steakBreadOptions,
-            { isHeader: true, label: 'Zutaten Steak-Döner' },
+            { isHeader: true, label: 'Zutaten Steak-Döner', hint: 'Wähle, was in deinen Döner soll' },
             { id: 'msd1', label: 'Weißkraut', price: 0, checked: false, isSalad: true },
             { id: 'msd2', label: 'Eisbergsalat', price: 0, checked: false, isSalad: true },
             { id: 'msd3', label: 'Zwiebeln', price: 0, checked: false, isSalad: true },
@@ -1583,7 +1758,7 @@
         menu_doener: [
             ...breadOptions,
             ...standardMeatOptions,
-            { isHeader: true, label: 'Zutaten Kebab' },
+            { isHeader: true, label: 'Zutaten Kebab', hint: 'Wähle, was in deinen Döner soll' },
             { id: 'md1', label: 'Weißkraut', price: 0, checked: false, isSalad: true },
             { id: 'md2', label: 'Eisbergsalat', price: 0, checked: false, isSalad: true },
             { id: 'md3', label: 'Zwiebeln', price: 0, checked: false, isSalad: true },
@@ -1707,7 +1882,8 @@
             const dayIdx = d.getDay();
             
             if (openingHours[dayIdx]) {
-                if (i === 0 && currentMins > (openingHours[dayIdx].close - 20)) continue;
+                // Heute nur anbieten, wenn noch mind. ein Abholtermin (20 Min. Vorlauf, letzter Termin 10 Min. vor Schluss) frei ist
+                if (i === 0 && Math.ceil((currentMins + 20) / 10) * 10 > (openingHours[dayIdx].close - 10)) continue;
                 
                 const dateKey = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
                 const label = (i === 0 ? 'Heute' : (i === 1 ? 'Morgen' : ['So','Mo','Di','Mi','Do','Fr','Sa'][dayIdx])) + `, ${pad(d.getDate())}.${pad(d.getMonth()+1)}.`;
@@ -1870,6 +2046,7 @@
         (categoryOptions[cat] || []).forEach(opt => {
             if (opt.isHeader) {
                 c.innerHTML += `<div class="modal-section-title">${opt.label}</div>`;
+                if (opt.hint) c.innerHTML += `<div class="modal-section-hint">${opt.hint}</div>`;
             } else if (opt.isRadio) {
                 const isSoldOutMeat = isMeatSoldOut(opt.label);
                 const shouldBeChecked = opt.checked && !isSoldOutMeat;
@@ -1924,10 +2101,16 @@
         });
 
         updateModalLivePrice();
+        const sheetScroll = document.getElementById('itemSheetScroll');
+        if (sheetScroll) sheetScroll.scrollTop = 0;
         document.getElementById('itemModal').classList.add('active');
+        document.documentElement.classList.add('modal-open');
     }
 
-    function forceCloseModal(id) { document.getElementById(id).classList.remove('active'); }
+    function forceCloseModal(id) {
+        document.getElementById(id).classList.remove('active');
+        if (!document.querySelector('.modal-overlay.active')) document.documentElement.classList.remove('modal-open');
+    }
     function closeModal(e, id) { if (e.target.id === id) forceCloseModal(id); }
 
     function buildSmartKitchenOptions() {
@@ -2082,21 +2265,29 @@
     }
 
     function updateCartTotal() {
-        let baseTotal = 0;
-        cart.forEach(item => { baseTotal += item.price * (item.qty || 1); });
+        const baseTotal = getCartSubtotal();
         cartTotalForPayPal = baseTotal + tipAmount;
         const totalSpan = document.getElementById('cartTotalPrice');
-        if (totalSpan) totalSpan.innerText = cartTotalForPayPal.toFixed(2).replace('.', ',') + ' €';
+        if (totalSpan) totalSpan.innerText = formatEur(cartTotalForPayPal);
+        const subSpan = document.getElementById('cartSubtotal');
+        if (subSpan) subSpan.innerText = formatEur(baseTotal);
+        const tipRow = document.getElementById('cartTipRow');
+        if (tipRow) tipRow.style.display = tipAmount > 0 ? 'flex' : 'none';
+        const tipVal = document.getElementById('cartTipVal');
+        if (tipVal) tipVal.innerText = formatEur(tipAmount);
+        const count = getTotalCartCount();
+        const subline = document.getElementById('cartSubline');
+        if (subline) subline.innerText = count > 0 ? `${count} Artikel · Abholung in Brechen` : 'Abholung in Brechen';
     }
 
     async function openCart() {
         if (isStoreClosed) return;
         document.getElementById('cartModal').classList.add('active');
-        
+        document.documentElement.classList.add('modal-open');
+
         const cont = document.getElementById('cartItemsContainer');
-        const totalRow = document.getElementById('cartTotalRow');
         const settingsBox = document.getElementById('checkoutSettings');
-        const paypalContainer = document.getElementById('paypal-button-container');
+        const itemsTitle = document.getElementById('cartItemsTitle');
 
         if (cart.length === 0) {
             cont.innerHTML = `
@@ -2113,16 +2304,15 @@
                     <button type="button" class="empty-cart-btn" onclick="forceCloseModal('cartModal')">Zur Speisekarte</button>
                 </div>
             `;
-            if (totalRow) totalRow.style.display = 'none';
             if (settingsBox) settingsBox.style.display = 'none';
-            if (paypalContainer) paypalContainer.style.display = 'none';
+            if (itemsTitle) itemsTitle.style.display = 'none';
+            updateCartTotal();
             document.getElementById('floatingCart').style.display = 'none';
             return;
         }
 
-        if (totalRow) totalRow.style.display = 'flex';
         if (settingsBox) settingsBox.style.display = 'block';
-        if (paypalContainer) paypalContainer.style.display = 'block';
+        if (itemsTitle) itemsTitle.style.display = 'block';
         updateCartBadge();
 
         document.getElementById('timeSelect').innerHTML = '<option>Lade Termine...</option>';
@@ -2145,11 +2335,13 @@
             const qty = item.qty || 1;
             const lineTotal = (item.price * qty).toFixed(2).replace('.', ',');
             const extrasStr = item.options && item.options.length > 0 ? item.options.join(', ') : 'Standard';
+            const soldOutTag = isItemEffectivelySoldOut(item.name) ? '<span class="cart-item-soldout">Ausverkauft – bitte entfernen</span>' : '';
             cont.innerHTML += `
                 <div class="cart-item">
                     <div class="cart-item-info">
                         <div class="cart-item-title">${item.name}</div>
                         <div class="cart-item-extras">${extrasStr}</div>
+                        ${soldOutTag}
                     </div>
                     <div class="cart-item-right">
                         <span class="cart-item-price">${lineTotal} €</span>
@@ -2180,8 +2372,22 @@
         container.style.opacity = '0';
 
         paypal.Buttons({
-            style: { layout: 'vertical', shape: 'pill', height: 50 },
+            style: { layout: 'vertical', shape: 'rect', height: 50 },
             onClick: async function(data, actions) {
+                if (isStoreClosed) {
+                    showToast('Wir nehmen gerade keine Bestellungen an.', true);
+                    return actions.reject();
+                }
+                if (cart.length === 0) {
+                    showToast('Dein Warenkorb ist leer.', true);
+                    return actions.reject();
+                }
+                const soldOutInCart = cart.filter(it => isItemEffectivelySoldOut(it.name)).map(it => it.name);
+                if (soldOutInCart.length > 0) {
+                    showToast(`Leider ausverkauft: ${soldOutInCart.join(', ')}. Bitte aus dem Warenkorb entfernen.`, true);
+                    openCart();
+                    return actions.reject();
+                }
                 const dayIdx = document.getElementById('daySelect').value;
                 const selectedDay = orderableDays[dayIdx];
                 const time = document.getElementById('timeSelect').value;
@@ -2257,7 +2463,9 @@
 
                 const formattedTotal = totalGrossNum.toFixed(2).replace('.', ',') + ' €';
 
+                let orderSaveFailed = false;
                 if (db) {
+                    try {
                     await db.collection('orders').add({
                         orderId,
                         transactionId: details.id || '',
@@ -2286,6 +2494,11 @@
                         itemsSummary: itemsOnlyText.trim(),
                         createdAt: new Date()
                     });
+                    } catch (e) {
+                        // Zahlung ist durch – Bestätigung trotzdem zeigen, Bestellung geht per E-Mail/WhatsApp raus
+                        console.error('Bestellung konnte nicht gespeichert werden:', e);
+                        orderSaveFailed = true;
+                    }
                 }
 
                 let orderText = `Bestellung ${orderId}\nTransaktions-ID: ${details.id || '-'}\nAbholung: ${day.label} um ${time}\nZahlung: PayPal\n\n`;
@@ -2304,7 +2517,9 @@
                 }
                 orderText += `Gesamtbetrag: ${formattedTotal}\n`;
 
-                emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                if (orderSaveFailed) orderText = `ACHTUNG: Bestellung wurde NICHT im Kassensystem gespeichert!\n\n` + orderText;
+
+                if (typeof emailjs !== 'undefined') emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
                     to_email: ORDER_NOTIFY_EMAIL,
                     pickup_time: `${day.label} um ${time}`,
                     transaction_id: details.id,
@@ -2373,6 +2588,8 @@
 
                 forceCloseModal('cartModal');
                 document.getElementById('confirmModal').classList.add('active');
+                document.documentElement.classList.add('modal-open');
+                if (orderSaveFailed) showToast('Bitte sende die Bestellung zusätzlich per WhatsApp.', true);
             }
         }).render('#paypal-button-container').then(() => {
             loader.style.display = 'none';

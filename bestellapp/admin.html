@@ -1433,6 +1433,25 @@
         margin: 22px 0 6px 0;
     }
 
+    /* Kategorie komplett ausverkauft (Pizza / Döner) */
+    .category-header.with-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-transform: none;
+        letter-spacing: -0.01em;
+        background: var(--fill);
+        border-radius: 14px;
+        padding: 10px 12px 10px 14px;
+        margin: 22px 0 6px 0;
+    }
+    .cat-toggle-title { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .cat-toggle-sub { font-size: 0.82rem; font-weight: 500; color: var(--text-main); margin-top: 2px; }
+    .category-header.with-toggle.is-out { background: rgba(196, 38, 28, 0.10); }
+    .category-header.with-toggle.is-out .cat-toggle-sub { color: #c4261c; font-weight: 600; }
+    input.cat-toggle:checked + .slider { background-color: #c4261c; }
+
     /* Modals & Sheets */
     .admin-modal-overlay { background: rgba(0, 0, 0, 0.32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
     .admin-modal-content { border-radius: 28px 28px 0 0; padding: 22px 16px calc(28px + env(safe-area-inset-bottom, 0px)) 16px; box-shadow: none; }
@@ -2213,14 +2232,20 @@
 
     const menu = [
         ["Angebote", ["Menü: Steak-Döner", "Menü: Crunchy Chicken", "Menü: XL Burger", "Menü: Kebab im Fladenbrot"]],
-        ["Würstchen", ["Bratwurst mit Brötchen", "Rindswurst mit Brötchen", "Currywurst mit Brötchen", "Currywurst Pommes", "Currywurst Pommes + 1 Brötchen", "Currywurst doppelt + Pommes"]],
+        ["Würstchen", ["Bratwurst mit Brötchen", "Rindswurst mit Brötchen", "Currywurst mit Brötchen", "Currywurst Pommes", "Currywurst Pommes + 1 Brötchen", "Currywurst doppelt + Pommes", "Rindswurst + Pommes", "Rindscurry", "Rindscurry + Pommes"]],
         ["Burger", ["Hamburger", "Cheeseburger", "Hamburger doppelt Fleisch", "Chicken Burger", "XL Burger, 2x125g Patty + Käse", "Crunchy Chik'n Burger + Käse"]],
-        ["Klassiker", ["Pommes", "Hackbraten + Brötchen", "Hackbraten + Pommes", "Chicken Nuggets 6 Stk.", "Chicken Nuggets 6 Stk. + Pommes"]],
+        ["Klassiker", ["Pommes", "Hackbraten + Brötchen", "Hackbraten + Pommes", "Chicken Nuggets 6 Stk.", "Chicken Nuggets 6 Stk. + Pommes", "Brötchen"]],
         ["Vegetarisch", ["Döner Vegetarisch", "Falafel Döner", "Veggie Burger"]],
         ["Kebap / Dürüm / Lahmacun", ["Steak-Döner", "Kebab im Fladenbrot", "Falafel Dürüm", "Dürüm vegetarisch", "Çiğköfte Dürüm", "Kebap Box", "Kebap Teller klein", "Kebap Teller + Pommes und Salat", "Lahmacun Rolle", "Dürüm Rolle"]],
         ["Pizza", ["Pizza Margherita", "Pizza Salami", "Pizza Peperoniwurst", "Pizza Sucuk", "Pizza Döner", "Pizza Tonno"]],
         ["Getränke", ["Cola", "Cola Zero", "Fanta", "Mezzo", "Sprite", "Wasser", "Uludağ", "Uludağ Zero", "Ayran"]]
     ];
+
+    // Kategorien, die im Admin komplett auf "ausverkauft" gesetzt werden können
+    const CATEGORY_TOGGLES = {
+        "Kebap / Dürüm / Lahmacun": { key: "kebap", label: "Döner-Kategorie" },
+        "Pizza": { key: "pizza", label: "Pizza-Kategorie" }
+    };
 
     const EMAILJS_PUBLIC_KEY = 'ph99pLGY9PVHxjP8K';
     const EMAILJS_SERVICE_ID = 'service_o71zti7';
@@ -2937,6 +2962,7 @@
         document.querySelectorAll('.meat-soldout-cb').forEach(cb => { cb.checked = false; });
         const masterEl = document.getElementById('masterDoenerSwitch');
         if (masterEl) masterEl.checked = false;
+        updateCategorySwitchStates();
         showAdminToast('Alle Haken entfernt, bitte unten speichern!');
     }
 
@@ -3533,6 +3559,7 @@
             });
             masterEl.checked = false;
         }
+        updateCategorySwitchStates();
     }
 
     function toggleMasterDoenerSoldOut(isChecked) {
@@ -3543,6 +3570,7 @@
         });
         document.getElementById('meatChickenSwitch').checked = isChecked;
         document.getElementById('meatSteakSwitch').checked = isChecked;
+        updateCategorySwitchStates();
     }
 
     function updateMasterDoenerSwitchState() {
@@ -3558,6 +3586,42 @@
         if (masterEl) {
             masterEl.checked = allChecked && donerMeatItemsList.length > 0;
         }
+        updateCategorySwitchStates();
+    }
+
+    function getCategoryItemCheckboxes(key) {
+        const section = Object.keys(CATEGORY_TOGGLES).find(s => CATEGORY_TOGGLES[s].key === key);
+        if (!section) return [];
+        return Array.from(document.querySelectorAll('.menu-item-cb')).filter(cb => cb.dataset.section === section);
+    }
+
+    // Schalter am Kategorie-Reiter: alle Gerichte der Kategorie auf einmal (un)verfügbar machen
+    function toggleCategorySoldOut(key, isChecked) {
+        getCategoryItemCheckboxes(key).forEach(cb => { cb.checked = isChecked; });
+        updateMasterDoenerSwitchState();
+        const section = Object.keys(CATEGORY_TOGGLES).find(s => CATEGORY_TOGGLES[s].key === key);
+        const label = CATEGORY_TOGGLES[section].label;
+        showAdminToast(isChecked ? `${label} ausverkauft – bitte speichern` : `${label} wieder bestellbar – bitte speichern`);
+    }
+
+    // Kategorie-Schalter ist an, wenn alle Gerichte der Kategorie ausverkauft sind
+    function updateCategorySwitchStates() {
+        Object.values(CATEGORY_TOGGLES).forEach(({ key }) => {
+            const boxes = getCategoryItemCheckboxes(key);
+            const allOut = boxes.length > 0 && boxes.every(cb => cb.checked);
+            const sw = document.getElementById('cat_' + key);
+            const head = document.getElementById('cathead_' + key);
+            const sub = document.getElementById('catsub_' + key);
+            if (sw) sw.checked = allOut;
+            if (head) head.classList.toggle('is-out', allOut);
+            if (sub) sub.innerText = allOut ? 'Ausverkauft · nicht bestellbar' : 'Ganze Kategorie auf ausverkauft setzen';
+        });
+    }
+
+    function getSoldOutCategoryKeys() {
+        return Object.values(CATEGORY_TOGGLES)
+            .map(c => c.key)
+            .filter(key => { const sw = document.getElementById('cat_' + key); return sw && sw.checked; });
     }
 
     let currentAutoResetAt = null;
@@ -3609,12 +3673,14 @@
         document.querySelectorAll('.meat-soldout-cb').forEach(cb => { cb.checked = false; });
         const masterEl = document.getElementById('masterDoenerSwitch');
         if (masterEl) masterEl.checked = false;
+        updateCategorySwitchStates();
         updateAutoResetSubText(null, false);
 
         try {
             await Promise.all([
                 db.collection('settings').doc('soldout').set({
                     items: [],
+                    categories: [],
                     autoResetEnabled,
                     autoResetAt: null,
                     updatedAt: new Date()
@@ -3647,14 +3713,29 @@
         const panel = document.getElementById('menuPanel');
         panel.innerHTML = '';
         menu.forEach(([section, names]) => {
-            panel.innerHTML += `<div class="category-header">${section}</div>`;
+            const catToggle = CATEGORY_TOGGLES[section];
+            if (catToggle) {
+                panel.innerHTML += `
+                    <div class="category-header with-toggle" id="cathead_${catToggle.key}">
+                        <div>
+                            <div class="cat-toggle-title">${section}</div>
+                            <div class="cat-toggle-sub" id="catsub_${catToggle.key}">Ganze Kategorie auf ausverkauft setzen</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="cat_${catToggle.key}" class="cat-toggle" data-section="${section}" onchange="toggleCategorySoldOut('${catToggle.key}', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>`;
+            } else {
+                panel.innerHTML += `<div class="category-header">${section}</div>`;
+            }
             names.forEach(name => {
                 const id = 'sw_' + name.replace(/[^a-zA-Z0-9]/g, '_');
                 panel.innerHTML += `
                     <div class="control-row">
                         <span class="control-label">${name}</span>
                         <label class="switch">
-                            <input type="checkbox" id="${id}" data-name="${name}" class="menu-item-cb" onchange="updateMasterDoenerSwitchState()">
+                            <input type="checkbox" id="${id}" data-name="${name}" data-section="${section}" class="menu-item-cb" onchange="updateMasterDoenerSwitchState()">
                             <span class="slider"></span>
                         </label>
                     </div>
@@ -3750,7 +3831,7 @@
 
         try {
             await Promise.all([
-                db.collection('settings').doc('soldout').set({ items: checked, autoResetEnabled, autoResetAt, updatedAt: new Date() }),
+                db.collection('settings').doc('soldout').set({ items: checked, categories: getSoldOutCategoryKeys(), autoResetEnabled, autoResetAt, updatedAt: new Date() }),
                 db.collection('settings').doc('storeStatus').set({ isClosed: isClosed, closeMessage: closeMessage, updatedAt: new Date() }),
                 db.collection('settings').doc('infoBanner').set({ isActive: infoIsActive, message: infoMessage, updatedAt: new Date() }),
                 db.collection('settings').doc('meatSoldOut').set({ soldOutMeats, autoResetEnabled, autoResetAt, updatedAt: new Date() })
