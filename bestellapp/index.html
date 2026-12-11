@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    
+    <title>Döner Grill Imbiss · Brechen</title>
+    <meta name="description" content="Online bestellen beim Döner Grill Imbiss in Oberbrechen. Frische Döner, Pizza, Burger, Lahmacun & mehr zur bequemen Abholung. Dein lokaler Bestellimbiss an der Frankfurter Straße.">
+    <meta name="keywords" content="Döner, Bestellen, Brechen, Oberbrechen, Imbiss, Pizza, Burger, Essen, Abholung, Online">
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Döner Grill">
+
+    <meta property="og:title" content="Döner Grill Imbiss Online Bestellung">
+    <meta property="og:description" content="Jetzt online bestellen und in Brechen abholen.">
+    <meta property="og:image" content="https://doener-brechen.netlify.app/icon-512.png">
+    <meta property="og:url" content="https://doener-brechen.netlify.app">
+    <meta property="og:type" content="website">
+
+    <script src="https://www.paypal.com/sdk/js?client-id=ATThWx3HGReOQJ0M11pphsmFPZKX6baw57h0wjDB6-IuCCWpYmQVL629_fDL9ivmXZNr8Otf45xofJ5w&currency=EUR"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* ============================================================
+           DESIGN-SYSTEM · modern, ruhig, nativ (iOS-inspiriert)
+           ============================================================ */
+        :root {
+            color-scheme: light dark;
+            --tint: #9e1c1c;
+            --tint-press: #861616;
+            --tint-soft: rgba(158, 28, 28, 0.09);
+            --bg: #f2f2f7;
+            --card-bg: #ffffff;
+            --label: #1c1c1e;
+            --label-2: #6c6c70;
+            --label-3: #aeaeb2;
+            --fill: rgba(118, 118, 128, 0.12);
+            --fill-press: rgba(60, 60, 67, 0.07);
+            --sep: rgba(60, 60, 67, 0.2);
+            --bar: rgba(242, 242, 247, 0.9);
+            --success: #1e8e3e;
+            --success-soft: rgba(52, 199, 89, 0.16);
+            --danger: #c4261c;
+            --danger-soft: rgba(255, 59, 48, 0.1);
+            --info: #0a60d6;
+            --info-soft: rgba(0, 122, 255, 0.1);
+            --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+            --radius: 16px;
+            --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+            /* Kompatibilität (Inline-Styles im Script) */
+            --text-main: var(--label);
+            --text-muted: var(--label-2);
+            --surface: var(--bg);
+            --border: var(--sep);
+            --border-strong: var(--sep);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --tint: #e0494d;
+                --tint-press: #c93d41;
+                --tint-soft: rgba(224, 73, 77, 0.16);
+                --bg: #000000;
+                --card-bg: #1c1c1e;
+                --label: #f5f5f7;
+                --label-2: #98989f;
+                --label-3: #636366;
+                --fill: rgba(118, 118, 128, 0.24);
+                --fill-press: rgba(255, 255, 255, 0.07);
+                --sep: rgba(84, 84, 88, 0.6);
+                --bar: rgba(0, 0, 0, 0.85);
+                --success: #32d74b;
+                --success-soft: rgba(50, 215, 75, 0.18);
+                --danger: #ff6961;
+                --danger-soft: rgba(255, 69, 58, 0.16);
+                --info: #64a8ff;
+                --info-soft: rgba(10, 132, 255, 0.18);
+                --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.4);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--label);
+            padding: 28px 16px 120px 16px;
+            max-width: 520px;
+            margin: 0 auto;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.4;
+            font-size: 17px;
+        }
+
+        button, select, input { font-family: inherit; }
+
+        button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, label:focus-within {
+            outline: 2px solid var(--tint);
+            outline-offset: 2px;
+        }
+
+        /* ---------- KOPFBEREICH ---------- */
+        header {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 20px 20px 18px 20px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+        }
+
+        .header-title {
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.12;
+            color: #ffffff;
+        }
+
+        .header-sub {
+            font-size: 1rem;
+            color: #94a3b8;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        .open-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 13px 7px 11px;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            white-space: nowrap;
+            background: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+        }
+        .open-status-pill::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #94a3b8;
+        }
+        .open-status-pill.open { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+        .open-status-pill.open::before { background: #4ade80; }
+
+        /* ---------- HINWEIS-BANNER ---------- */
+        .status-banner {
+            display: none;
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            line-height: 1.4;
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+        .promo-banner {
+            display: none;
+            background: var(--card-bg);
+            color: var(--label);
+            border-radius: var(--radius);
+            padding: 16px 18px 16px 20px;
+            margin-bottom: 16px;
+            border: 0.5px solid var(--sep);
+            border-left: 4px solid #0f172a;
+            line-height: 1.45;
+        }
+        @media (prefers-color-scheme: dark) {
+            .promo-banner { border-left-color: #94a3b8; }
+        }
+        .promo-banner-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .promo-badge {
+            display: inline-flex;
+            align-items: center;
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        @media (prefers-color-scheme: dark) {
+            .promo-badge { background: #f5f5f7; color: #0f172a; }
+        }
+        .promo-banner-title {
+            font-size: 1.0625rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--label);
+        }
+        .promo-banner-body {
+            margin-top: 6px;
+            font-size: 0.9375rem;
+            font-weight: 400;
+            color: var(--label-2);
+            white-space: pre-line;
+        }
+
+        .store-closed-overlay {
+            opacity: 0.45;
+            pointer-events: none;
+            filter: grayscale(100%);
+            transition: opacity 0.3s ease, filter 0.3s ease;
+        }
+
+        /* ---------- LETZTE BESTELLUNG WIEDERHOLEN ---------- */
+        .repeat-order-card {
+            display: none;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 15px 16px;
+            margin-bottom: 12px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .repeat-order-info { min-width: 0; flex: 1; }
+        .repeat-order-title { font-size: 1rem; font-weight: 600; color: var(--label); letter-spacing: -0.01em; }
+        .repeat-order-sub {
+            font-size: 0.8125rem;
+            color: var(--label-2);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .repeat-order-btn {
+            background: var(--tint-soft);
+            color: var(--tint);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 999px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s ease;
+        }
+        .repeat-order-btn:active { transform: scale(0.96); }
+
+        /* ---------- KARTEN ---------- */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 18px 18px 16px 18px;
+            margin-bottom: 12px;
+        }
+        .card-title { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
+        .card-sub { font-size: 0.9375rem; color: var(--label-2); margin-top: 2px; }
+
+        .hours-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 9px 12px;
+            font-size: 0.9375rem;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 0.5px solid var(--sep);
+            font-variant-numeric: tabular-nums;
+        }
+        .hours-day { color: var(--label-2); }
+        .hours-time { color: var(--label); font-weight: 500; text-align: right; }
+
+        .maps-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            margin-bottom: 8px;
+        }
+        .maps-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .maps-frame-wrap {
+            width: 100%;
+            height: 104px;
+            pointer-events: none;
+            background: var(--fill);
+        }
+        .maps-frame-wrap iframe { width: 100%; height: 104px; border: 0; display: block; }
+        .maps-footer {
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .maps-title { font-weight: 600; font-size: 1rem; }
+        .maps-sub { font-size: 0.8125rem; color: var(--label-2); margin-top: 1px; }
+        .maps-pill {
+            background: var(--tint-soft);
+            color: var(--tint);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* ---------- KATEGORIE-LEISTE ---------- */
+        .category-nav {
+            position: sticky;
+            top: 0;
+            z-index: 850;
+            background: var(--bar);
+            backdrop-filter: saturate(180%) blur(22px);
+            -webkit-backdrop-filter: saturate(180%) blur(22px);
+            margin: 0 -16px 4px -16px;
+            padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px 16px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            border-bottom: 0.5px solid transparent;
+        }
+        .category-nav::-webkit-scrollbar { display: none; }
+
+        .cat-pill {
+            background: var(--fill);
+            color: var(--label);
+            border: none;
+            height: 36px;
+            padding: 0 15px;
+            border-radius: 999px;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+        }
+        .cat-pill:active { transform: scale(0.96); }
+        .cat-pill.active { background: var(--label); color: var(--bg); font-weight: 600; }
+
+        /* ---------- SPEISEKARTE ---------- */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 26px 0 10px 0;
+            padding: 0 4px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            color: inherit;
+            -webkit-appearance: none;
+            scroll-margin-top: calc(60px + env(safe-area-inset-top, 0px));
+        }
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--label);
+        }
+
+        /* Pfeil: Textzeichen ausblenden, schlanker Chevron per CSS */
+        .arrow-icon {
+            width: 28px;
+            height: 28px;
+            font-size: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s var(--ease-sheet);
+            flex-shrink: 0;
+        }
+        .arrow-icon::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-right: 2px solid var(--label-3);
+            border-bottom: 2px solid var(--label-3);
+            transform: translateY(-2px) rotate(45deg);
+            border-radius: 1px;
+        }
+
+        .menu-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: transparent;
+        }
+
+        .item-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 0.5px solid var(--sep);
+            padding: 14px 16px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            grid-template-rows: auto auto;
+            column-gap: 14px;
+            row-gap: 10px;
+            align-items: start;
+            cursor: pointer;
+            position: relative;
+            text-align: left;
+            width: 100%;
+            color: inherit;
+            -webkit-appearance: none;
+            transition: background-color 0.12s ease, transform 0.12s ease;
+        }
+        .item-card:active { background-color: var(--fill-press); transform: scale(0.99); }
+
+        /* runder Plus-Button direkt unter dem Preis */
+        .item-card::after {
+            content: '';
+            grid-column: 2;
+            grid-row: 2;
+            justify-self: end;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background:
+                linear-gradient(#ffffff, #ffffff) center / 13px 2px no-repeat,
+                linear-gradient(#ffffff, #ffffff) center / 2px 13px no-repeat,
+                var(--tint);
+        }
+
+        .item-card.sold-out { cursor: default; pointer-events: none; }
+        .item-card.sold-out .item-details,
+        .item-card.sold-out .price-tag { opacity: 0.4; }
+        .item-card.sold-out::after { display: none; }
+        .item-card.sold-out .price-tag { display: none; }
+
+        .sold-out-badge {
+            display: none;
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            align-self: center;
+            justify-self: end;
+            background: var(--fill);
+            color: var(--label-2);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 999px;
+        }
+        .item-card.sold-out .sold-out-badge { display: inline-block; }
+
+        .item-details {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+            align-self: center;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+        .item-title { font-size: 1.0625rem; font-weight: 600; color: var(--label); line-height: 1.28; letter-spacing: -0.012em; }
+        .item-allergens { font-size: 0.68rem; color: var(--label-2); opacity: 0.75; line-height: 1.3; letter-spacing: 0.01em; }
+
+        .price-tag {
+            grid-column: 2;
+            grid-row: 1;
+            justify-self: end;
+            background: var(--fill);
+            color: var(--label);
+            font-weight: 600;
+            font-size: 0.9375rem;
+            padding: 5px 11px;
+            border-radius: 999px;
+            white-space: nowrap;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ---------- SHEETS ---------- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            height: 100vh;
+            height: 100dvh;
+            padding-top: calc(16px + env(safe-area-inset-top, 0px));
+            background: rgba(0, 0, 0, 0.38);
+            z-index: 1000;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.3s ease both; }
+
+        .modal-content {
+            background: var(--bg);
+            width: 100%;
+            max-width: 520px;
+            border-radius: 28px 28px 0 0;
+            padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px)) 16px;
+            max-height: 88vh;
+            max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px));
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+        .modal-overlay.active .modal-content { animation: sheetUp 0.42s var(--ease-sheet) both; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .sheet-handle {
+            width: 36px;
+            height: 5px;
+            background: var(--label-3);
+            opacity: 0.6;
+            border-radius: 999px;
+            margin: 0 auto 14px auto;
+        }
+
+        .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; gap: 12px; }
+        .modal-title { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; color: var(--label); }
+        .modal-price { color: var(--label-2); font-weight: 500; font-size: 1.0625rem; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+        .close-btn {
+            background: var(--fill);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--label-2);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .close-btn:active { background: var(--sep); }
+
+        .modal-section-title {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--label-2);
+            margin: 20px 0 7px 16px;
+        }
+        .option-group {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            min-height: 50px;
+            cursor: pointer;
+            gap: 12px;
+            position: relative;
+            transition: background-color 0.12s ease;
+        }
+        .option-label:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 16px;
+            right: 0;
+            bottom: 0;
+            height: 1px;
+            background: var(--sep);
+            transform: scaleY(0.5);
+            transform-origin: bottom;
+        }
+        .option-label:active { background: var(--fill-press); }
+        .option-text { font-size: 1.0625rem; font-weight: 400; color: var(--label); flex-grow: 1; padding: 11px 0; }
+
+        .custom-checkbox, .custom-radio {
+            width: 24px;
+            height: 24px;
+            border: 1.5px solid var(--label-3);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            background: transparent;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        input[type="checkbox"], input[type="radio"] { display: none; }
+        input[type="checkbox"]:checked + .custom-checkbox,
+        input[type="radio"]:checked + .custom-radio {
+            background-color: var(--tint);
+            border-color: var(--tint);
+        }
+        input[type="checkbox"]:checked + .custom-checkbox::after {
+            content: '';
+            width: 6px;
+            height: 11px;
+            border-right: 2.2px solid #ffffff;
+            border-bottom: 2.2px solid #ffffff;
+            transform: translateY(-1px) rotate(45deg);
+        }
+        input[type="radio"]:checked + .custom-radio::after { content: ''; width: 8px; height: 8px; background-color: #ffffff; border-radius: 50%; }
+
+        /* ---------- BUTTONS ---------- */
+        .primary-btn {
+            background: var(--tint);
+            color: #ffffff;
+            border: none;
+            width: 100%;
+            height: 54px;
+            font-size: 1.0625rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            border-radius: 16px;
+            cursor: pointer;
+            margin-top: 22px;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+        .primary-btn:active { background: var(--tint-press); transform: scale(0.985); }
+        #addToCartBtn {
+            position: sticky;
+            bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            z-index: 5;
+            box-shadow: 0 0 0 12px var(--bg), 0 44px 0 12px var(--bg), 0 -14px 20px 12px var(--bg);
+        }
+
+        .whatsapp-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--success-soft);
+            color: var(--success);
+            text-decoration: none;
+            width: 100%;
+            height: 50px;
+            font-size: 1.0625rem;
+            font-weight: 600;
+            border-radius: 16px;
+            margin-top: 8px;
+        }
+        .whatsapp-btn:active { transform: scale(0.985); }
+
+        /* ---------- WARENKORB-BUTTON ---------- */
+        .floating-cart {
+            position: fixed;
+            bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+            left: 16px;
+            right: 16px;
+            margin: 0 auto;
+            max-width: 488px;
+            background: var(--tint);
+            color: #ffffff;
+            height: 56px;
+            padding: 0 22px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 1.0625rem;
+            box-shadow: 0 10px 30px rgba(158, 28, 28, 0.32), 0 2px 6px rgba(0, 0, 0, 0.12);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            z-index: 900;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .floating-cart:active { transform: scale(0.98); }
+        .floating-cart svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 2.1; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+        .cart-badge {
+            background: #ffffff;
+            color: var(--tint);
+            border-radius: 999px;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 7px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8125rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ---------- WARENKORB ---------- */
+        .cart-items-list {
+            display: flex;
+            flex-direction: column;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .cart-items-list:has(.empty-cart-state) { background: transparent; }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 14px 14px 16px;
+            gap: 14px;
+            position: relative;
+        }
+        .cart-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 16px;
+            right: 0;
+            bottom: 0;
+            height: 1px;
+            background: var(--sep);
+            transform: scaleY(0.5);
+            transform-origin: bottom;
+        }
+        .cart-item-info { flex-grow: 1; min-width: 0; }
+        .cart-item-title { font-weight: 600; font-size: 1.0625rem; color: var(--label); line-height: 1.28; letter-spacing: -0.012em; }
+        .cart-item-extras { font-size: 0.8125rem; color: var(--label-2); margin-top: 3px; line-height: 1.4; }
+        .cart-item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .cart-item-price { font-weight: 600; white-space: nowrap; font-size: 1.0625rem; color: var(--label); font-variant-numeric: tabular-nums; }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            background: var(--fill);
+            border-radius: 10px;
+            padding: 2px;
+        }
+        .qty-btn {
+            background: none;
+            border: none;
+            width: 32px;
+            height: 30px;
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--tint);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: background 0.15s ease;
+        }
+        .qty-btn:active { background: var(--sep); }
+        .qty-btn.remove-btn { color: var(--label-2); }
+        .qty-val { font-size: 1rem; font-weight: 600; min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+
+        .cart-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin: 12px 0;
+            font-variant-numeric: tabular-nums;
+        }
+        .cart-total-label { font-size: 1.0625rem; font-weight: 400; color: var(--label-2); }
+        .cart-total-val { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; color: var(--label); }
+
+        .empty-cart-icon-wrap {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            color: var(--label-2);
+        }
+        .empty-cart-title { font-size: 1.25rem; font-weight: 700; color: var(--label); margin-bottom: 6px; letter-spacing: -0.02em; }
+        .empty-cart-btn {
+            margin-top: 20px;
+            background: var(--tint-soft);
+            color: var(--tint);
+            border: none;
+            height: 46px;
+            padding: 0 24px;
+            border-radius: 999px;
+            font-size: 1.0625rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .empty-cart-btn:active { transform: scale(0.97); }
+
+        .settings-box {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: var(--radius);
+            margin-top: 12px;
+        }
+        .settings-title { font-weight: 500; margin-bottom: 7px; font-size: 0.8125rem; color: var(--label-2); }
+        .settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .time-select {
+            width: 100%;
+            height: 46px;
+            padding: 0 12px;
+            border-radius: 12px;
+            border: none;
+            font-size: 1rem; /* 16px: verhindert Zoom auf iPhone */
+            background: var(--fill);
+            color: var(--label);
+            font-weight: 500;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        select.time-select {
+            padding-right: 30px;
+            background-image:
+                linear-gradient(45deg, transparent 50%, var(--label-2) 50%),
+                linear-gradient(135deg, var(--label-2) 50%, transparent 50%);
+            background-position: calc(100% - 17px) 20px, calc(100% - 12px) 20px;
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+            background-color: var(--fill);
+        }
+        input.time-select::placeholder { color: var(--label-3); font-weight: 400; }
+
+        /* Trinkgeld als Segmented Control */
+        .tip-pills {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+            padding: 2px;
+            background: var(--fill);
+            border-radius: 11px;
+            margin-bottom: 10px;
+        }
+        .tip-pill {
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            height: 38px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--label);
+            cursor: pointer;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .tip-pill.active { background: var(--card-bg); box-shadow: var(--shadow-seg); font-weight: 600; }
+
+        /* ---------- FUSSBEREICH ---------- */
+        .footer-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            margin-top: 12px;
+        }
+        .footer-card h3 { font-size: 1rem; font-weight: 600; color: var(--label); margin-bottom: 6px; }
+        .footer-text { font-size: 0.8125rem; color: var(--label-2); line-height: 1.5; }
+        .footer-text.center { text-align: center; }
+        .footer-strong { font-weight: 600; color: var(--label); margin-bottom: 4px; }
+        .footer-links { display: flex; justify-content: center; gap: 28px; padding: 22px 0 4px 0; }
+        .footer-links a { color: var(--tint); font-weight: 500; text-decoration: none; font-size: 0.9375rem; }
+
+        .legend-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 0.5px solid var(--sep);
+        }
+        .legend-toggle-label { font-size: 0.9375rem; font-weight: 500; color: var(--tint); }
+        .legend-content {
+            display: none;
+            margin-top: 12px;
+            font-size: 0.8125rem;
+            color: var(--label-2);
+            line-height: 1.7;
+            text-align: left;
+        }
+        .legend-content b { color: var(--label); font-weight: 600; }
+        .legend-content.active { display: block; }
+
+        /* ---------- PAYPAL ---------- */
+        #paypal-button-container { margin-top: 16px; z-index: 1001; position: relative; min-height: 140px; transition: opacity 0.3s ease; }
+        .paypal-loader-container { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 20px 0; color: var(--label-2); font-size: 0.9375rem; font-weight: 500; margin-top: 8px; }
+        .minimal-spinner { width: 20px; height: 20px; border: 2px solid var(--sep); border-top-color: var(--label-2); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ---------- TOAST ---------- */
+        .toast-container {
+            position: fixed;
+            top: calc(12px + env(safe-area-inset-top, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+            width: 100%;
+            max-width: 400px;
+            padding: 0 16px;
+        }
+        .toast {
+            background: rgba(44, 44, 46, 0.94);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            opacity: 0;
+            transform: translateY(-14px) scale(0.97);
+            transition: opacity 0.25s ease, transform 0.4s var(--ease-sheet);
+        }
+        .toast.error { background-color: #c4261c; }
+        .toast.show { opacity: 1; transform: translateY(0) scale(1); }
+
+        .empty-cart-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 20px 24px 20px;
+            text-align: center;
+        }
+        .empty-cart-text { font-size: 1rem; color: var(--label-2); line-height: 1.45; max-width: 280px; }
+
+        /* ---------- BESTÄTIGUNG ---------- */
+        .confirm-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 0 22px 0; }
+        .confirm-check {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--success-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        .confirm-check::after {
+            content: '';
+            width: 15px;
+            height: 28px;
+            border-right: 3.5px solid var(--success);
+            border-bottom: 3.5px solid var(--success);
+            border-radius: 2px;
+            transform: translate(-1px, -3px) rotate(45deg);
+        }
+        .confirm-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+        .confirm-text { font-size: 1rem; color: var(--label-2); margin-top: 6px; line-height: 1.45; max-width: 300px; }
+
+        .confirm-box { background: var(--card-bg); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+        .confirm-box-name { font-weight: 600; font-size: 1.0625rem; }
+        .confirm-box-sub { font-size: 0.9375rem; color: var(--label-2); margin-top: 2px; }
+        .confirm-pickup { margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--sep); font-weight: 600; font-size: 1.0625rem; }
+        .confirm-label { font-size: 0.8125rem; font-weight: 500; color: var(--label-2); margin: 20px 0 7px 16px; }
+
+        .receipt { font-size: 1rem; line-height: 1.45; background: var(--card-bg); padding: 4px 16px 14px 16px; border-radius: var(--radius); margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+        .rc-item { padding: 12px 0; border-bottom: 0.5px solid var(--sep); }
+        .rc-row { display: flex; justify-content: space-between; gap: 14px; }
+        .rc-row.strong { font-weight: 600; }
+        .rc-opts { display: block; font-size: 0.8125rem; color: var(--label-2); margin-top: 2px; }
+        .rc-row.muted { font-size: 0.9375rem; color: var(--label-2); padding-top: 12px; }
+        .rc-total { display: flex; justify-content: space-between; font-size: 1.1875rem; font-weight: 700; padding-top: 12px; letter-spacing: -0.015em; }
+        .rc-tax { margin-top: 10px; font-size: 0.75rem; color: var(--label-2); line-height: 1.5; }
+        .rc-tax .rc-row { gap: 10px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+        }
+
+        /* ---------- DEZENTE VERFEINERUNG ---------- */
+        header {
+            background: linear-gradient(165deg, #172036 0%, #0f172a 100%);
+            padding: 24px 22px 20px 22px;
+            border-radius: 20px;
+            box-shadow: none;
+        }
+        .header-title { font-weight: 650; letter-spacing: -0.03em; }
+        .header-sub { color: #9aa6bd; }
+
+        .card, .maps-card, .repeat-order-card { border-radius: 18px; box-shadow: 0 0 0 0.5px rgba(60,60,67,0.10); }
+        .item-card { border: none; border-radius: 18px; box-shadow: 0 0 0 0.5px rgba(60,60,67,0.10); padding: 15px 16px; }
+        .item-title { font-weight: 600; }
+        .price-tag { background: none; padding: 0; font-weight: 600; color: var(--label); }
+        .item-card::after { width: 30px; height: 30px; background:
+            linear-gradient(#ffffff, #ffffff) center / 11px 1.8px no-repeat,
+            linear-gradient(#ffffff, #ffffff) center / 1.8px 11px no-repeat,
+            var(--label); }
+        @media (prefers-color-scheme: dark) {
+            .item-card::after { background:
+                linear-gradient(#000, #000) center / 11px 1.8px no-repeat,
+                linear-gradient(#000, #000) center / 1.8px 11px no-repeat,
+                var(--label); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1 class="header-title">Döner Grill Imbiss</h1>
+        <div class="header-sub">Online bestellen in Brechen</div>
+    </div>
+    <div id="openStatusBadge" class="open-status-pill closed">Prüfe...</div>
+</header>
+
+<!-- INFO BANNER (Blau) -->
+<div class="promo-banner" id="promoBanner"></div>
+
+<!-- URLAUBS BANNER (Rot) -->
+<div class="status-banner" id="statusBanner"></div>
+
+<div id="mainContentArea">
+
+    <div class="repeat-order-card" id="repeatOrderCard">
+        <div class="repeat-order-info">
+            <div class="repeat-order-title">Letzte Bestellung wiederholen</div>
+            <div class="repeat-order-sub" id="repeatOrderSummary"></div>
+        </div>
+        <button type="button" class="repeat-order-btn" onclick="repeatLastOrder()">Wiederholen</button>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Döner Grill Imbiss Oberbrechen</div>
+        <div class="card-sub">Frankfurter Straße 2a, 65611 Brechen</div>
+        <div class="hours-grid">
+            <span class="hours-day">Dienstag – Freitag</span><span class="hours-time">11:00 – 19:00 Uhr</span>
+            <span class="hours-day">Samstag</span><span class="hours-time">11:00 – 16:00 Uhr</span>
+            <span class="hours-day">Sonntag &amp; Montag</span><span class="hours-time">Ruhetag</span>
+        </div>
+    </div>
+
+    <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=D%C3%B6ner+Grill+Imbiss+Oberbrechen&query_place_id=ChIJ81TCfovKvUcR_Gci0B3hAwc" target="_blank">
+        <div class="maps-card">
+            <div class="maps-frame-wrap">
+                <iframe loading="lazy" title="Karte" src="https://maps.google.com/maps?q=D%C3%B6ner+Grill+Imbiss+Oberbrechen,+Frankfurter+Str.+2A,+65611+Brechen&t=&z=16&ie=UTF8&iwloc=&output=embed"></iframe>
+            </div>
+            <div class="maps-footer">
+                <div>
+                    <div class="maps-title">Anfahrt</div>
+                    <div class="maps-sub">In Google Maps öffnen</div>
+                </div>
+                <span class="maps-pill">Route</span>
+            </div>
+        </div>
+    </a>
+
+    <!-- KLEBRIGE KATEGORIEN-LEISTE -->
+    <nav class="category-nav" id="categoryNav">
+        <button type="button" class="cat-pill active" data-target="angebote" onclick="scrollToCategory('angebote', this)">Angebote</button>
+        <button type="button" class="cat-pill" data-target="wuerschtchen" onclick="scrollToCategory('wuerschtchen', this)">Würstchen</button>
+        <button type="button" class="cat-pill" data-target="burger" onclick="scrollToCategory('burger', this)">Burger</button>
+        <button type="button" class="cat-pill" data-target="klassiker" onclick="scrollToCategory('klassiker', this)">Klassiker</button>
+        <button type="button" class="cat-pill" data-target="vegetarisch" onclick="scrollToCategory('vegetarisch', this)">Vegetarisch</button>
+        <button type="button" class="cat-pill" data-target="kebap" onclick="scrollToCategory('kebap', this)">Kebap &amp; Dürüm</button>
+        <button type="button" class="cat-pill" data-target="pizza" onclick="scrollToCategory('pizza', this)">Pizza</button>
+        <button type="button" class="cat-pill" data-target="getraenke" onclick="scrollToCategory('getraenke', this)">Getränke</button>
+    </nav>
+
+    <!-- ANGEBOTE -->
+    <button type="button" class="section-header" id="sec_angebote" onclick="toggleSection('angebote', this)">
+        <span class="section-title">Angebote</span>
+        <span class="arrow-icon">▼</span>
+    </button>
+    <div class="menu-grid" id="angebote">
+        <button type="button" class="item-card" data-item="Menü: Steak-Döner" onclick="openItem('Menü: Steak-Döner', 15.00, 'menu_steak_doener')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Steak-Döner + Pommes + Getränk</span><span class="item-allergens">1, 4, 6, 7, 8, d, f, h · zzgl. 0,25 € Pfand</span></span><span class="price-tag">15,00 €</span></button>
+        <button type="button" class="item-card" data-item="Menü: Crunchy Chicken" onclick="openItem('Menü: Crunchy Chicken', 12.50, 'menu_crunchy')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Crunchy Chicken Burger + Pommes + Getränk</span><span class="item-allergens">4, 5 · zzgl. 0,25 € Pfand</span></span><span class="price-tag">12,50 €</span></button>
+        <button type="button" class="item-card" data-item="Menü: XL Burger" onclick="openItem('Menü: XL Burger', 13.00, 'menu_xl')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">XL Burger + Pommes + Getränk</span><span class="item-allergens">2, 4, 6, 7, d · zzgl. 0,25 € Pfand</span></span><span class="price-tag">13,00 €</span></button>
+        <button type="button" class="item-card" data-item="Menü: Kebab im Fladenbrot" onclick="openItem('Menü: Kebab im Fladenbrot', 13.00, 'menu_doener')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Kebab im Fladenbrot + Pommes + Getränk</span><span class="item-allergens">2, 3, 4, a · zzgl. 0,25 € Pfand</span></span><span class="price-tag">13,00 €</span></button>
+    </div>
+
+    <!-- 1. WÜRSTCHEN -->
+    <button type="button" class="section-header" id="sec_wuerschtchen" onclick="toggleSection('wuerschtchen', this)">
+        <span class="section-title">Würstchen</span>
+        <span class="arrow-icon">▼</span>
+    </button>
+    <div class="menu-grid" id="wuerschtchen">
+        <button type="button" class="item-card" data-item="Bratwurst mit Brötchen" onclick="openItem('Bratwurst mit Brötchen', 4.50, 'standard')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Bratwurst mit Brötchen</span><span class="item-allergens">2, a, b, d, i</span></span><span class="price-tag">4,50 €</span></button>
+        <button type="button" class="item-card" data-item="Rindswurst mit Brötchen" onclick="openItem('Rindswurst mit Brötchen', 4.50, 'standard')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Rindswurst mit Brötchen</span><span class="item-allergens">1, 2, 3, 5, 6, 7, d, e, h</span></span><span class="price-tag">4,50 €</span></button>
+        <button type="button" class="item-card" data-item="Currywurst mit Brötchen" onclick="openItem('Currywurst mit Brötchen', 5.50, 'currywurst')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Currywurst mit Brötchen</span><span class="item-allergens">2, b, c, d, e, i</span></span><span class="price-tag">5,50 €</span></button>
+        <button type="button" class="item-card" data-item="Currywurst Pommes" onclick="openItem('Currywurst Pommes', 7.50, 'currywurst_pommes')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Currywurst Pommes</span><span class="item-allergens">2, b, c, d, e, i</span></span><span class="price-tag">7,50 €</span></button>
+        <button type="button" class="item-card" data-item="Currywurst Pommes + 1 Brötchen" onclick="openItem('Currywurst Pommes + 1 Brötchen', 8.00, 'currywurst_pommes')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Currywurst Pommes + 1 Brötchen</span><span class="item-allergens">2, b, c, d, e, i</span></span><span class="price-tag">8,00 €</span></button>
+        <button type="button" class="item-card" data-item="Currywurst doppelt + Pommes" onclick="openItem('Currywurst doppelt + Pommes', 13.00, 'currywurst_pommes')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Currywurst doppelt + Pommes</span><span class="item-allergens">2, b, c, d, e, i</span></span><span class="price-tag">13,00 €</span></button>
+    </div>
+
+    <!-- 2. BURGER -->
+    <button type="button" class="section-header" id="sec_burger" onclick="toggleSection('burger', this)">
+        <span class="section-title">Burger</span>
+        <span class="arrow-icon">▼</span>
+    </button>
+    <div class="menu-grid" id="burger">
+        <button type="button" class="item-card" data-item="Hamburger" onclick="openItem('Hamburger', 3.00, 'burger')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Hamburger</span><span class="item-allergens">2, 4, d</span></span><span class="price-tag">3,00 €</span></button>
+        <button type="button" class="item-card" data-item="Cheeseburger" onclick="openItem('Cheeseburger', 3.50, 'burger')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Cheeseburger</span><span class="item-allergens">2, 4, 6, 7, d</span></span><span class="price-tag">3,50 €</span></button>
+        <button type="button" class="item-card" data-item="Hamburger doppelt Fleisch" onclick="openItem('Hamburger doppelt Fleisch', 4.50, 'burger')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Hamburger doppelt Fleisch</span><span class="item-allergens">2, 4, d</span></span><span class="price-tag">4,50 €</span></button>
+        <button type="button" class="item-card" data-item="Chicken Burger" onclick="openItem('Chicken Burger', 4.00, 'chickenburger')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Chicken Burger</span><span class="item-allergens">4, 5</span></span><span class="price-tag">4,00 €</span></button>
+        <button type="button" class="item-card" data-item="XL Burger, 2x125g Patty + Käse" onclick="openItem('XL Burger, 2x125g Patty + Käse', 8.00, 'burger')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">XL Burger, 2x125g Patty + Käse</span><span class="item-allergens">2, 4, 6, 7, d</span></span><span class="price-tag">8,00 €</span></button>
+        <button type="button" class="item-card" data-item="Crunchy Chik'n Burger + Käse" onclick="openItem('Crunchy Chik\'n Burger + Käse', 7.50, 'burger')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Crunchy Chik'n Burger + Käse</span><span class="item-allergens">4, 5</span></span><span class="price-tag">7,50 €</span></button>
+    </div>
+
+    <!-- 3. KLASSIKER -->
+    <button type="button" class="section-header" id="sec_klassiker" onclick="toggleSection('klassiker', this)">
+        <span class="section-title">Klassiker</span>
+        <span class="arrow-icon">▼</span>
+    </button>
+    <div class="menu-grid" id="klassiker">
+        <button type="button" class="item-card" data-item="Pommes" onclick="openItem('Pommes', 3.50, 'pommes_saucen')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Pommes</span></span><span class="price-tag">3,50 €</span></button>
+        <button type="button" class="item-card" data-item="Hackbraten + Brötchen" onclick="openItem('Hackbraten + Brötchen', 7.50, 'standard')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Hackbraten + Brötchen</span><span class="item-allergens">4, a, d</span></span><span class="price-tag">7,50 €</span></button>
+        <button type="button" class="item-card" data-item="Hackbraten + Pommes" onclick="openItem('Hackbraten + Pommes', 10.50, 'pommes_saucen')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Hackbraten + Pommes</span><span class="item-allergens">4, a, d</span></span><span class="price-tag">10,50 €</span></button>
+        <button type="button" class="item-card" data-item="Chicken Nuggets 6 Stk." onclick="openItem('Chicken Nuggets 6 Stk.', 6.00, 'standard')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Chicken Nuggets 6 Stk.</span><span class="item-allergens">4, 5</span></span><span class="price-tag">6,00 €</span></button>
+        <button type="button" class="item-card" data-item="Chicken Nuggets 6 Stk. + Pommes" onclick="openItem('Chicken Nuggets 6 Stk. + Pommes', 8.50, 'pommes_saucen')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Chicken Nuggets 6 Stk. + Pommes</span><span class="item-allergens">4, 5</span></span><span class="price-tag">8,50 €</span></button>
+    </div>
+
+    <!-- 4. VEGETARISCH -->
+    <button type="button" class="section-header" id="sec_vegetarisch" onclick="toggleSection('vegetarisch', this)">
+        <span class="section-title">Vegetarisch</span>
+        <span class="arrow-icon">▼</span>
+    </button>
+    <div class="menu-grid" id="vegetarisch">
+        <button type="button" class="item-card" data-item="Döner Vegetarisch" onclick="openItem('Döner Vegetarisch', 7.00, 'veggie_mit_brot')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Döner Vegetarisch</span><span class="item-allergens">4, b</span></span><span class="price-tag">7,00 €</span></button>
+        <button type="button" class="item-card" data-item="Falafel Döner" onclick="openItem('Falafel Döner', 8.00, 'veggie_mit_brot')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Falafel Döner</span><span class="item-allergens">4, b</span></span><span class="price-tag">8,00 €</span></button>
+        <button type="button" class="item-card" data-item="Veggie Burger" onclick="openItem('Veggie Burger', 6.50, 'veggieburger')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Veggie Burger</span><span class="item-allergens">4, b</span></span><span class="price-tag">6,50 €</span></button>
+    </div>
+
+    <!-- 5. KEBAP / DÜRÜM / LAHMACUN -->
+    <button type="button" class="section-header" id="sec_kebap" onclick="toggleSection('kebap', this)">
+        <span class="section-title">Kebap / Dürüm / Lahmacun</span>
+        <span class="arrow-icon">▼</span>
+    </button>
+    <div class="menu-grid" id="kebap">
+        <button type="button" class="item-card" data-item="Steak-Döner" onclick="openItem('Steak-Döner', 11.90, 'steak_doener')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Steak-Döner</span><span class="item-allergens">1, 4, 6, 7, 8, d, f, h</span></span><span class="price-tag">11,90 €</span></button>
+        <button type="button" class="item-card" data-item="Kebab im Fladenbrot" onclick="openItem('Kebab im Fladenbrot', 8.00, 'fleisch_mit_brot')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Kebab im Fladenbrot</span><span class="item-allergens">2, 3, 4, a, f, g, h</span></span><span class="price-tag">8,00 €</span></button>
+        <button type="button" class="item-card" data-item="Falafel Dürüm" onclick="openItem('Falafel Dürüm', 9.00, 'veggie_ohne_brot')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Falafel Dürüm</span><span class="item-allergens">4, b</span></span><span class="price-tag">9,00 €</span></button>
+        <button type="button" class="item-card" data-item="Dürüm vegetarisch" onclick="openItem('Dürüm vegetarisch', 8.00, 'veggie_ohne_brot')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Dürüm vegetarisch</span><span class="item-allergens">4, b</span></span><span class="price-tag">8,00 €</span></button>
+        <button type="button" class="item-card" data-item="Çiğköfte Dürüm" onclick="openItem('Çiğköfte Dürüm', 9.00, 'veggie_ohne_brot')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Çiğköfte Dürüm</span><span class="item-allergens">4, b</span></span><span class="price-tag">9,00 €</span></button>
+        <button type="button" class="item-card" data-item="Kebap Box" onclick="openItem('Kebap Box', 8.00, 'fleisch_ohne_brot')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Kebap Box</span><span class="item-allergens">2, b, c, d, e, i</span></span><span class="price-tag">8,00 €</span></button>
+        <button type="button" class="item-card" data-item="Kebap Teller klein" onclick="openItem('Kebap Teller klein', 9.50, 'fleisch_teller')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Kebap Teller klein</span><span class="item-allergens">2, 3, 4, a, f, g, h</span></span><span class="price-tag">9,50 €</span></button>
+        <button type="button" class="item-card" data-item="Kebap Teller + Pommes und Salat" onclick="openItem('Kebap Teller + Pommes und Salat', 14.00, 'fleisch_teller_pommes')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Kebap Teller + Pommes und Salat</span><span class="item-allergens">2, 3, 4, a, f, g, h</span></span><span class="price-tag">14,00 €</span></button>
+        <button type="button" class="item-card" data-item="Lahmacun Rolle" onclick="openItem('Lahmacun Rolle', 9.00, 'fleisch_ohne_brot')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Lahmacun Rolle (mit Fleisch)</span><span class="item-allergens">1, 2, 3, 4, a, f, g, h</span></span><span class="price-tag">9,00 €</span></button>
+        <button type="button" class="item-card" data-item="Dürüm Rolle" onclick="openItem('Dürüm Rolle', 9.00, 'fleisch_ohne_brot')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Dürüm Rolle (mit Fleisch)</span><span class="item-allergens">1, 2, 3, 4, a, f, g, h</span></span><span class="price-tag">9,00 €</span></button>
+    </div>
+
+    <!-- 6. PIZZA -->
+    <button type="button" class="section-header" id="sec_pizza" onclick="toggleSection('pizza', this)">
+        <span class="section-title">Pizza</span>
+        <span class="arrow-icon">▼</span>
+    </button>
+    <div class="menu-grid" id="pizza">
+        <button type="button" class="item-card" data-item="Pizza Margherita" onclick="openItem('Pizza Margherita', 9.00, 'pizza_margherita')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Pizza Margherita</span><span class="item-allergens">4, 6</span></span><span class="price-tag">9,00 €</span></button>
+        <button type="button" class="item-card" data-item="Pizza Salami" onclick="openItem('Pizza Salami', 10.00, 'pizza_zwiebel')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Pizza Salami</span><span class="item-allergens">2, 3, 4, 6</span></span><span class="price-tag">10,00 €</span></button>
+        <button type="button" class="item-card" data-item="Pizza Peperoniwurst" onclick="openItem('Pizza Peperoniwurst', 10.00, 'pizza_zwiebel')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Pizza Peperoniwurst</span><span class="item-allergens">2, 3, 4, 6</span></span><span class="price-tag">10,00 €</span></button>
+        <button type="button" class="item-card" data-item="Pizza Sucuk" onclick="openItem('Pizza Sucuk', 11.50, 'pizza_zwiebel')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Pizza Sucuk</span><span class="item-allergens">2, 3, 4, 6</span></span><span class="price-tag">11,50 €</span></button>
+        <button type="button" class="item-card" data-item="Pizza Döner" onclick="openItem('Pizza Döner', 11.50, 'pizza_doener')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Pizza Döner</span><span class="item-allergens">1, 2, 3, 4, 6, a, f, g, h</span></span><span class="price-tag">11,50 €</span></button>
+        <button type="button" class="item-card" data-item="Pizza Tonno" onclick="openItem('Pizza Tonno', 11.50, 'pizza_tonno')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Pizza Tonno</span><span class="item-allergens">4, 6</span></span><span class="price-tag">11,50 €</span></button>
+    </div>
+
+    <!-- 7. GETRÄNKE -->
+    <button type="button" class="section-header" id="sec_getraenke" onclick="toggleSection('getraenke', this)">
+        <span class="section-title">Getränke</span>
+        <span class="arrow-icon">▼</span>
+    </button>
+    <div class="menu-grid" id="getraenke">
+        <button type="button" class="item-card" data-item="Cola" onclick="openItem('Cola', 2.50, 'getraenk_pfand')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Cola</span><span class="item-allergens">e, j, k · zzgl. 0,25 € Pfand</span></span><span class="price-tag">2,50 €</span></button>
+        <button type="button" class="item-card" data-item="Cola Zero" onclick="openItem('Cola Zero', 2.50, 'getraenk_pfand')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Cola Zero</span><span class="item-allergens">c, e, j, k · zzgl. 0,25 € Pfand</span></span><span class="price-tag">2,50 €</span></button>
+        <button type="button" class="item-card" data-item="Fanta" onclick="openItem('Fanta', 2.50, 'getraenk_pfand')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Fanta</span><span class="item-allergens">e, h, i · zzgl. 0,25 € Pfand</span></span><span class="price-tag">2,50 €</span></button>
+        <button type="button" class="item-card" data-item="Mezzo" onclick="openItem('Mezzo', 2.50, 'getraenk_pfand')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Mezzo</span><span class="item-allergens">e, h, j, k · zzgl. 0,25 € Pfand</span></span><span class="price-tag">2,50 €</span></button>
+        <button type="button" class="item-card" data-item="Sprite" onclick="openItem('Sprite', 2.50, 'getraenk_pfand')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Sprite</span><span class="item-allergens">f, j · zzgl. 0,25 € Pfand</span></span><span class="price-tag">2,50 €</span></button>
+        <button type="button" class="item-card" data-item="Wasser" onclick="openItem('Wasser', 2.50, 'getraenk_pfand')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Wasser</span><span class="item-allergens">zzgl. 0,25 € Pfand</span></span><span class="price-tag">2,50 €</span></button>
+        <button type="button" class="item-card" data-item="Uludağ" onclick="openItem('Uludağ', 2.50, 'getraenk_pfand')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Uludağ</span><span class="item-allergens">b, j · zzgl. 0,25 € Pfand</span></span><span class="price-tag">2,50 €</span></button>
+        <button type="button" class="item-card" data-item="Uludağ Zero" onclick="openItem('Uludağ Zero', 2.50, 'getraenk_pfand')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Uludağ Zero</span><span class="item-allergens">b, c, j · zzgl. 0,25 € Pfand</span></span><span class="price-tag">2,50 €</span></button>
+        <button type="button" class="item-card" data-item="Ayran" onclick="openItem('Ayran', 1.50, 'getraenk_ohne_pfand')"><span class="sold-out-badge">Ausverkauft</span><span class="item-details"><span class="item-title">Ayran</span><span class="item-allergens">6, 7</span></span><span class="price-tag">1,50 €</span></button>
+    </div>
+
+    <!-- LEGENDE & FOOTER -->
+    <div class="footer-card" style="margin-top: 28px;">
+        <h3>Informationen für Allergiker</h3>
+        <p class="footer-text">Bitte sprich uns direkt bei deiner Bestellung an, wenn du Fragen zu den genauen Inhaltsstoffen, Zusatzstoffen oder Allergenen hast. Wir geben dir gerne detailliert Auskunft zu jedem Gericht.</p>
+
+        <div class="legend-toggle" onclick="toggleLegend()">
+            <span class="legend-toggle-label">Kennzeichnungs-Legende</span>
+            <span class="arrow-icon" id="legendArrow" style="transform: rotate(180deg);">▼</span>
+        </div>
+        <div class="legend-content active" id="legendContent">
+            <b>Allergene</b><br>
+            1: Soja · 2: Senf · 3: Sellerie · 4: Glutenhaltiges Getreide (Weizen) · 5: Ei · 6: Milch · 7: Laktose · 8: Sesam<br><br>
+            <b>Zusatzstoffe</b><br>
+            a: mit Geschmacksverstärker · b: mit Konservierungsstoff · c: mit Süßungsmittel · d: mit Phosphat · e: mit Farbstoff · f: mit Säureregulator · g: mit Verdickungsmittel · h: mit Stabilisator · i: mit Antioxidationsmittel · j: mit Säuerungsmittel · k: koffeinhaltig
+        </div>
+    </div>
+
+    <div class="footer-card">
+        <p class="footer-text center footer-strong">Alle Preise inkl. der gesetzlichen Mehrwertsteuer.</p>
+        <p class="footer-text center">Da es sich um schnell verderbliche, frisch zubereitete Speisen zur Abholung handelt, besteht gemäß § 312g Abs. 2 Nr. 2 BGB kein Widerrufsrecht.</p>
+    </div>
+
+    <div class="footer-links">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+    </div>
+</div>
+
+<!-- MODAL ARTIKELAUSWAHL -->
+<div class="modal-overlay" id="itemModal" onclick="closeModal(event, 'itemModal')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <div class="modal-header">
+            <div>
+                <div class="modal-title" id="modalTitle">Produkt</div>
+                <div class="modal-price" id="modalPrice">0,00 €</div>
+            </div>
+            <button type="button" class="close-btn" onclick="forceCloseModal('itemModal')">✕</button>
+        </div>
+        <div id="optionsContainer"></div>
+        <button type="button" class="primary-btn" id="addToCartBtn" onclick="addToCart()">In den Warenkorb</button>
+    </div>
+</div>
+
+<!-- MODAL WARENKORB -->
+<div class="modal-overlay" id="cartModal" onclick="closeModal(event, 'cartModal')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <div class="modal-header">
+            <div class="modal-title">Deine Bestellung</div>
+            <button type="button" class="close-btn" onclick="forceCloseModal('cartModal')">✕</button>
+        </div>
+
+        <div id="cartItemsContainer" class="cart-items-list"></div>
+
+        <div class="cart-total-row" id="cartTotalRow">
+            <span class="cart-total-label">Gesamtbetrag</span>
+            <span class="cart-total-val" id="cartTotalPrice">0,00 €</span>
+        </div>
+
+        <div class="settings-box" id="checkoutSettings">
+            <div class="settings-row">
+                <div>
+                    <div class="settings-title">Abholtag</div>
+                    <select id="daySelect" class="time-select" onchange="onDayChange()"></select>
+                </div>
+                <div>
+                    <div class="settings-title">Abholzeit</div>
+                    <select id="timeSelect" class="time-select"></select>
+                </div>
+            </div>
+
+            <div class="settings-title" style="margin-top: 16px;">Trinkgeld für das Team</div>
+            <div class="tip-pills">
+                <button type="button" class="tip-pill active" id="tipBtn0" onclick="selectPresetTip(0)">Keins</button>
+                <button type="button" class="tip-pill" id="tipBtn1" onclick="selectPresetTip(1)">+ 1,00 €</button>
+                <button type="button" class="tip-pill" id="tipBtn2" onclick="selectPresetTip(2)">+ 2,00 €</button>
+                <button type="button" class="tip-pill" id="tipBtn3" onclick="selectPresetTip(3)">+ 3,00 €</button>
+            </div>
+            <input type="text" inputmode="decimal" id="customTipInput" class="time-select" placeholder="Anderer Betrag, z. B. 1,50" oninput="setCustomTip(this.value)">
+        </div>
+
+        <div id="paypal-loader" class="paypal-loader-container" style="display: none;">
+            <div class="minimal-spinner"></div>
+            Zahlungssystem wird geladen...
+        </div>
+
+        <div id="paypal-button-container"></div>
+    </div>
+</div>
+
+<!-- MODAL BESTÄTIGUNG -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+
+        <div class="confirm-hero">
+            <div class="confirm-check" aria-hidden="true"></div>
+            <div class="confirm-title">Bestellung aufgenommen</div>
+            <p class="confirm-text">Deine Zahlung wurde bestätigt. Wir bereiten alles für dich vor.</p>
+        </div>
+
+        <div class="confirm-box">
+            <div class="confirm-box-name">Döner Grill Imbiss</div>
+            <div class="confirm-box-sub">Frankfurter Straße 2a, 65611 Brechen</div>
+            <div class="confirm-pickup" id="confirmPickupTimeDisplay">Abholung: Heute</div>
+        </div>
+
+        <div class="confirm-label">Deine Bestellung</div>
+        <div id="confirmOrderDetails" class="receipt"></div>
+
+        <a class="whatsapp-btn" id="whatsappSendBtn" href="#" target="_blank">
+            Zusätzlich per WhatsApp senden
+        </a>
+        <button type="button" class="primary-btn" style="margin-top: 10px;" onclick="finishAndCloseConfirm()">Fertig</button>
+    </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<div class="floating-cart" id="floatingCart" onclick="openCart()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    <span>Warenkorb</span>
+    <div class="cart-badge" id="cartCount">0</div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCtJD_5AXQkuTSjUd4ROgVlTVkOpp-toak",
+        authDomain: "doener-grill-imbiss.firebaseapp.com",
+        projectId: "doener-grill-imbiss",
+        storageBucket: "doener-grill-imbiss.firebasestorage.app",
+        messagingSenderId: "446494345975",
+        appId: "1:446494345975:web:729387c07d52802540a1f2",
+        measurementId: "G-9N1GLDNBH7"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let cart = [];
+    let currentItem = null;
+    let cartTotalForPayPal = 0;
+    let tipAmount = 0;
+    let bookedSlots = [];
+    let soldOutItems = [];
+    let soldOutMeats = [];
+    let soldOutAutoResetAt = null;
+    let meatAutoResetAt = null;
+    let isStoreClosed = false;
+
+    const chickenDoenerList = ['Menü: Kebab im Fladenbrot', 'Kebab im Fladenbrot', 'Kebap Box', 'Kebap Teller klein', 'Kebap Teller + Pommes und Salat', 'Lahmacun Rolle', 'Dürüm Rolle', 'Pizza Döner'];
+    const steakDoenerList = ['Menü: Steak-Döner', 'Steak-Döner'];
+    const doenerCheckList = [...chickenDoenerList, ...steakDoenerList];
+
+    try {
+        const savedCart = localStorage.getItem('doener_grill_cart');
+        if (savedCart) {
+            const parsed = JSON.parse(savedCart);
+            if (Array.isArray(parsed)) cart = parsed;
+        }
+    } catch (e) { console.error(e); }
+
+    function saveCartToStorage() {
+        try {
+            localStorage.setItem('doener_grill_cart', JSON.stringify(cart));
+        } catch (e) { console.error(e); }
+    }
+
+    function getTotalCartCount() {
+        return cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+    }
+
+    function updateCartBadge() {
+        const count = getTotalCartCount();
+        document.getElementById('cartCount').innerText = count;
+        document.getElementById('floatingCart').style.display = (count > 0 && !isStoreClosed) ? 'flex' : 'none';
+    }
+
+    function getEffectiveSoldOutItems() {
+        if (soldOutAutoResetAt && Date.now() >= soldOutAutoResetAt) return [];
+        return soldOutItems;
+    }
+
+    function getEffectiveSoldOutMeats() {
+        if (meatAutoResetAt && Date.now() >= meatAutoResetAt) return [];
+        return soldOutMeats;
+    }
+
+    function isBothMeatsSoldOut() {
+        const meats = getEffectiveSoldOutMeats();
+        return meats.includes('Hähnchenfleisch') && meats.includes('Steak-Fleisch');
+    }
+
+    function isItemEffectivelySoldOut(itemName) {
+        const items = getEffectiveSoldOutItems();
+        const meats = getEffectiveSoldOutMeats();
+        if (items.includes(itemName)) return true;
+        if (meats.includes('Hähnchenfleisch') && chickenDoenerList.includes(itemName)) return true;
+        if (meats.includes('Steak-Fleisch') && steakDoenerList.includes(itemName)) return true;
+        if (isBothMeatsSoldOut() && doenerCheckList.includes(itemName)) return true;
+        return false;
+    }
+
+    function applySoldOutState() {
+        document.querySelectorAll('.item-card[data-item]').forEach(card => {
+            const isSoldOut = isItemEffectivelySoldOut(card.dataset.item);
+            card.classList.toggle('sold-out', isSoldOut);
+        });
+    }
+
+    if (db) {
+        db.collection('settings').doc('soldout').onSnapshot(doc => {
+            const data = doc.exists ? doc.data() : {};
+            soldOutItems = Array.isArray(data.items) ? data.items : [];
+            soldOutAutoResetAt = (data.autoResetEnabled !== false && typeof data.autoResetAt === 'number') ? data.autoResetAt : null;
+            applySoldOutState();
+        }, err => console.error(err));
+
+        db.collection('settings').doc('meatSoldOut').onSnapshot(doc => {
+            const data = doc.exists ? doc.data() : {};
+            soldOutMeats = Array.isArray(data.soldOutMeats) ? data.soldOutMeats : [];
+            meatAutoResetAt = (data.autoResetEnabled !== false && typeof data.autoResetAt === 'number') ? data.autoResetAt : null;
+            applySoldOutState();
+        }, err => console.error(err));
+
+        db.collection('settings').doc('storeStatus').onSnapshot(doc => {
+            const banner = document.getElementById('statusBanner');
+            const mainArea = document.getElementById('mainContentArea');
+            const floatingCart = document.getElementById('floatingCart');
+
+            if (doc.exists && doc.data().isClosed) {
+                isStoreClosed = true;
+                banner.style.display = 'block';
+                banner.innerText = doc.data().closeMessage || 'Wir haben aktuell geschlossen.';
+                mainArea.classList.add('store-closed-overlay');
+                floatingCart.style.display = 'none';
+                forceCloseModal('itemModal');
+                forceCloseModal('cartModal');
+            } else {
+                isStoreClosed = false;
+                banner.style.display = 'none';
+                mainArea.classList.remove('store-closed-overlay');
+                updateCartBadge();
+            }
+            updateLiveOpenBadge();
+        }, err => console.error(err));
+
+        db.collection('settings').doc('infoBanner').onSnapshot(doc => {
+            const banner = document.getElementById('promoBanner');
+            if (doc.exists && doc.data().isActive) {
+                const rawMsg = (doc.data().message || 'Aktuelle Info').trim();
+                const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const lines = rawMsg.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                let firstLine = lines[0] || 'Aktuelle Info';
+                const restText = lines.slice(1).join('\n');
+
+                let badgeHtml = '';
+                const neuMatch = firstLine.match(/^neu\s*[:\-–]\s*(.*)$/i);
+                if (neuMatch) {
+                    badgeHtml = '<span class="promo-badge">NEU</span>';
+                    firstLine = neuMatch[1] || 'Neuigkeit';
+                }
+
+                let html = `<div class="promo-banner-head">${badgeHtml}<span class="promo-banner-title">${esc(firstLine)}</span></div>`;
+                if (restText) {
+                    html += `<div class="promo-banner-body">${esc(restText)}</div>`;
+                }
+                banner.innerHTML = html;
+                banner.style.display = 'block';
+            } else {
+                banner.style.display = 'none';
+            }
+        }, err => console.error(err));
+    }
+
+    const EMAILJS_PUBLIC_KEY = 'ph99pLGY9PVHxjP8K';
+    const EMAILJS_SERVICE_ID = 'service_o71zti7';
+    const EMAILJS_TEMPLATE_ID = 'template_nmmljre';
+    const ORDER_NOTIFY_EMAIL = 'doener.grill.imbiss@gmail.com';
+
+    if (typeof emailjs !== 'undefined') emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+    const basePizzaExtras = [
+        { id: 'pe1', label: 'Extra Döner Fleisch (+2,00 €)', price: 2.00, checked: false },
+        { id: 'pe2', label: 'Extra Käse (+2,00 €)', price: 2.00, checked: false },
+        { id: 'pe3', label: 'Extra Peperoni Wurst (+2,00 €)', price: 2.00, checked: false },
+        { id: 'pe4', label: 'Extra Salami (+2,00 €)', price: 2.00, checked: false },
+        { id: 'pe5', label: 'Extra Soße (+1,00 €)', price: 1.00, checked: false },
+        { id: 'pe6', label: 'Extra Sucuk (+2,00 €)', price: 2.00, checked: false },
+        { id: 'pe7', label: 'Extra Zwiebeln (+1,00 €)', price: 1.00, checked: false },
+        { id: 'pe8', label: 'Jalapeno (+1,00 €)', price: 1.00, checked: false }
+    ];
+
+    const pommesSaucenExtras = [
+        { isHeader: true, label: 'Saucen (Pommes)' },
+        { id: 'ps_k', label: 'Ketchup (+0,50 €)', price: 0.50, checked: false },
+        { id: 'ps_m', label: 'Mayo (+0,50 €)', price: 0.50, checked: false },
+        { id: 'ps_c', label: 'Currysauce (+0,50 €)', price: 0.50, checked: false },
+        { id: 'ps_kn', label: 'Knoblauchsauce (+0,50 €)', price: 0.50, checked: false }
+    ];
+
+    const baseMenuExtras = [
+        ...pommesSaucenExtras,
+        { isHeader: true, label: 'Getränk' },
+        { id: 'ex_pf', label: 'Einwegpfand (+0,25 €)', price: 0.25, checked: true, locked: true }
+    ];
+
+    const baseDoenerIngredients = [
+        { isHeader: true, label: 'Zutaten & Saucen' },
+        { id: 'd1', label: 'Weißkraut', price: 0, checked: false, isSalad: true },
+        { id: 'd2', label: 'Eisbergsalat', price: 0, checked: false, isSalad: true },
+        { id: 'd3', label: 'Zwiebeln', price: 0, checked: false, isSalad: true },
+        { id: 'd4', label: 'Ezme', price: 0, checked: false, isSalad: true },
+        { id: 'd5', label: 'Gurken', price: 0, checked: false, isSalad: true },
+        { id: 'd6', label: 'Knoblauchsauce', price: 0, checked: false, isSauce: true },
+        { id: 'd7', label: 'Joghurtsauce', price: 0, checked: false, isSauce: true },
+        { id: 'd8', label: 'Cocktailsauce', price: 0, checked: false, isSauce: true },
+        { id: 'd9', label: 'Scharfes Gewürz', price: 0, checked: false },
+        { id: 'd10', label: 'Käse (+1,50 €)', price: 1.50, checked: false }
+    ];
+
+    const baseDoenerExtras = [
+        ...baseDoenerIngredients,
+        { id: 'd11', label: 'Extra Fleisch (+2,00 €)', price: 2.00, checked: false }
+    ];
+
+    const doenerMeatExtras = [
+        ...baseDoenerIngredients,
+        { id: 'd_wf', label: 'Weniger Fleisch', price: 0, checked: false },
+        { id: 'd11', label: 'Extra Fleisch (+2,00 €)', price: 2.00, checked: false }
+    ];
+
+    const standardMeatOptions = [
+        { isHeader: true, label: 'Welches Fleisch?' },
+        { id: 'm1', label: 'Hähnchenfleisch', price: 0, checked: true, isRadio: true, name: 'fleisch' }
+    ];
+
+    const tellerMeatOptions = [
+        { isHeader: true, label: 'Welches Fleisch?' },
+        { id: 'm3', label: 'Hähnchenfleisch', price: 0, checked: true, isRadio: true, name: 'fleisch' }
+    ];
+
+    const steakBreadOptions = [
+        { isHeader: true, label: 'Welches Brot?' },
+        { id: 'sbr1', label: 'Sesambrot', price: 0, checked: true, isRadio: true, name: 'brot' },
+        { id: 'sbr2', label: 'Sauerteigbrot', price: 0, checked: false, isRadio: true, name: 'brot' }
+    ];
+
+    const breadOptions = [
+        { isHeader: true, label: 'Welches Brot?' },
+        { id: 'br1', label: 'Fladenbrot', price: 0, checked: true, isRadio: true, name: 'brot' },
+        { id: 'br2', label: 'Sesambrot', price: 0, checked: false, isRadio: true, name: 'brot' },
+        { id: 'br3', label: 'Sauerteigbrot', price: 0, checked: false, isRadio: true, name: 'brot' }
+    ];
+
+    const categoryOptions = {
+        veggie_mit_brot: [ ...breadOptions, ...baseDoenerExtras ],
+        veggie_ohne_brot: [ ...baseDoenerExtras ],
+        fleisch_mit_brot: [ ...breadOptions, ...standardMeatOptions, ...doenerMeatExtras ],
+        steak_doener: [ ...steakBreadOptions, ...baseDoenerIngredients, { id: 'd_wf', label: 'Weniger Fleisch', price: 0, checked: false } ],
+        menu_steak_doener: [
+            ...steakBreadOptions,
+            { isHeader: true, label: 'Zutaten Steak-Döner' },
+            { id: 'msd1', label: 'Weißkraut', price: 0, checked: false, isSalad: true },
+            { id: 'msd2', label: 'Eisbergsalat', price: 0, checked: false, isSalad: true },
+            { id: 'msd3', label: 'Zwiebeln', price: 0, checked: false, isSalad: true },
+            { id: 'msd4', label: 'Ezme', price: 0, checked: false, isSalad: true },
+            { id: 'msd5', label: 'Gurken', price: 0, checked: false, isSalad: true },
+            { id: 'msd6', label: 'Knoblauchsauce', price: 0, checked: false, isSauce: true },
+            { id: 'msd7', label: 'Joghurtsauce', price: 0, checked: false, isSauce: true },
+            { id: 'msd8', label: 'Cocktailsauce', price: 0, checked: false, isSauce: true },
+            { id: 'msd9', label: 'Scharfes Gewürz', price: 0, checked: false },
+            { id: 'msd_wf', label: 'Weniger Fleisch', price: 0, checked: false },
+            ...baseMenuExtras
+        ],
+        fleisch_ohne_brot: [ ...standardMeatOptions, ...doenerMeatExtras ],
+        fleisch_teller: [ ...tellerMeatOptions, ...baseDoenerExtras ],
+        fleisch_teller_pommes: [ ...tellerMeatOptions, ...baseDoenerExtras, ...pommesSaucenExtras ],
+        menu_doener: [
+            ...breadOptions,
+            ...standardMeatOptions,
+            { isHeader: true, label: 'Zutaten Kebab' },
+            { id: 'md1', label: 'Weißkraut', price: 0, checked: false, isSalad: true },
+            { id: 'md2', label: 'Eisbergsalat', price: 0, checked: false, isSalad: true },
+            { id: 'md3', label: 'Zwiebeln', price: 0, checked: false, isSalad: true },
+            { id: 'md4', label: 'Ezme', price: 0, checked: false, isSalad: true },
+            { id: 'md5', label: 'Gurken', price: 0, checked: false, isSalad: true },
+            { id: 'md6', label: 'Knoblauchsauce', price: 0, checked: false, isSauce: true },
+            { id: 'md7', label: 'Joghurtsauce', price: 0, checked: false, isSauce: true },
+            { id: 'md8', label: 'Cocktailsauce', price: 0, checked: false, isSauce: true },
+            { id: 'md9', label: 'Scharfes Gewürz', price: 0, checked: false },
+            { id: 'md_wf', label: 'Weniger Fleisch', price: 0, checked: false },
+            ...baseMenuExtras
+        ],
+        pizza_doener: [
+            ...standardMeatOptions,
+            { isHeader: true, label: 'Zutaten & Saucen' },
+            { id: 'pdo1', label: 'Knoblauch (Knobi)', price: 0, checked: true },
+            { id: 'pdo2', label: 'Zwiebeln', price: 0, checked: true },
+            ...basePizzaExtras
+        ],
+        currywurst: [ { id: 'c1', label: 'Extrasauce', price: 0, checked: false }, { id: 'c2', label: 'Currypulver', price: 0, checked: false }, { id: 'c3', label: 'Scharf', price: 0, checked: false } ],
+        currywurst_pommes: [ { isHeader: true, label: 'Currywurst Optionen' }, { id: 'c1', label: 'Extrasauce', price: 0, checked: false }, { id: 'c2', label: 'Currypulver', price: 0, checked: false }, { id: 'c3', label: 'Scharf', price: 0, checked: false }, ...pommesSaucenExtras ],
+        pommes_saucen: [ ...pommesSaucenExtras ],
+        getraenk_pfand: [ { isHeader: true, label: 'Pfandhinweis' }, { id: 'pf_d', label: 'Einwegpfand (+0,25 €)', price: 0.25, checked: true, locked: true } ],
+        getraenk_ohne_pfand: [],
+        burger: [ { id: 'b1', label: 'Ketchup', price: 0, checked: true }, { id: 'b2', label: 'Dressing', price: 0, checked: true }, { id: 'b3', label: 'Zwiebeln', price: 0, checked: true }, { id: 'b4', label: 'Salat', price: 0, checked: true } ],
+        veggieburger: [ { id: 'vb1', label: 'Ketchup', price: 0, checked: true }, { id: 'vb2', label: 'Dressing', price: 0, checked: true }, { id: 'vb3', label: 'Zwiebeln', price: 0, checked: true }, { id: 'vb4', label: 'Salat', price: 0, checked: true }, { id: 'vb5', label: 'Käse', price: 0, checked: true } ],
+        chickenburger: [ { id: 'cb1', label: 'Ketchup', price: 0, checked: true }, { id: 'cb2', label: 'Dressing', price: 0, checked: true }, { id: 'cb3', label: 'Zwiebeln', price: 0, checked: true }, { id: 'cb4', label: 'Salat', price: 0, checked: true }, { id: 'cb5', label: 'Käse (+0,50 €)', price: 0.50, checked: false } ],
+        pizza_tonno: [ { id: 'pt1', label: 'Zwiebeln', price: 0, checked: true }, ...basePizzaExtras ],
+        pizza_zwiebel: [ ...basePizzaExtras ],
+        pizza_margherita: [ { id: 'pe7', label: 'Extra Zwiebeln (+1,00 €)', price: 1.00, checked: false }, { id: 'pe8', label: 'Jalapeno (+1,00 €)', price: 1.00, checked: false } ],
+        menu_crunchy: [ { isHeader: true, label: 'Zutaten Burger' }, { id: 'mc1', label: 'Ketchup', price: 0, checked: true }, { id: 'mc2', label: 'Dressing', price: 0, checked: true }, { id: 'mc3', label: 'Zwiebeln', price: 0, checked: true }, { id: 'mc4', label: 'Salat', price: 0, checked: true }, ...baseMenuExtras ],
+        menu_xl: [ { isHeader: true, label: 'Zutaten Burger' }, { id: 'mx1', label: 'Ketchup', price: 0, checked: true }, { id: 'mx2', label: 'Dressing', price: 0, checked: true }, { id: 'mx3', label: 'Zwiebeln', price: 0, checked: true }, { id: 'mx4', label: 'Salat', price: 0, checked: true }, ...baseMenuExtras ],
+        standard: []
+    };
+
+    const openingHours = { 0: null, 1: null, 2: { open: 11 * 60, close: 19 * 60 }, 3: { open: 11 * 60, close: 19 * 60 }, 4: { open: 11 * 60, close: 19 * 60 }, 5: { open: 11 * 60, close: 19 * 60 }, 6: { open: 11 * 60, close: 16 * 60 } };
+    function pad(n) { return n.toString().padStart(2, '0'); }
+
+    function updateLiveOpenBadge() {
+        const badge = document.getElementById('openStatusBadge');
+        if (!badge) return;
+        if (isStoreClosed) {
+            badge.className = 'open-status-pill closed';
+            badge.innerText = 'Geschlossen';
+            return;
+        }
+        const now = new Date();
+        const hrs = openingHours[now.getDay()];
+        const mins = now.getHours() * 60 + now.getMinutes();
+        if (hrs && mins >= hrs.open && mins < hrs.close) {
+            const closeStr = `${pad(Math.floor(hrs.close / 60))}:${pad(hrs.close % 60)}`;
+            badge.className = 'open-status-pill open';
+            badge.innerText = `Geöffnet bis ${closeStr}`;
+        } else {
+            badge.className = 'open-status-pill closed';
+            badge.innerText = 'Vorbestellung aktiv';
+        }
+    }
+
+    function centerActivePill(pill) {
+        const nav = document.getElementById('categoryNav');
+        if (!nav || !pill) return;
+        const scrollLeft = pill.offsetLeft - (nav.clientWidth / 2) + (pill.clientWidth / 2);
+        nav.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+    }
+
+    function scrollToCategory(id, btn) {
+        document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        centerActivePill(btn);
+        const grid = document.getElementById(id);
+        const headerBtn = document.getElementById('sec_' + id);
+        if (grid && grid.style.display === 'none') {
+            grid.style.display = 'flex';
+            const arrow = headerBtn.querySelector('.arrow-icon');
+            if (arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+        if (headerBtn) {
+            headerBtn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    let lastActiveCat = 'angebote';
+    window.addEventListener('scroll', () => {
+        const cats = ['angebote', 'wuerschtchen', 'burger', 'klassiker', 'vegetarisch', 'kebap', 'pizza', 'getraenke'];
+        let currentCat = cats[0];
+        for (const c of cats) {
+            const el = document.getElementById('sec_' + c);
+            if (el) {
+                const rect = el.getBoundingClientRect();
+                if (rect.top <= 130) currentCat = c;
+            }
+        }
+        if (currentCat !== lastActiveCat) {
+            lastActiveCat = currentCat;
+            document.querySelectorAll('.cat-pill').forEach(pill => {
+                const isMatch = pill.dataset.target === currentCat;
+                pill.classList.toggle('active', isMatch);
+                if (isMatch) centerActivePill(pill);
+            });
+        }
+    }, { passive: true });
+
+    async function loadBookedSlots(dateStr) {
+        bookedSlots = [];
+        if (!db) return;
+        try {
+            const snapshot = await db.collection('orders').where('date', '==', dateStr).get();
+            snapshot.forEach(doc => { bookedSlots.push(doc.data().timeSlot); });
+        } catch (e) { console.error(e); }
+    }
+
+    function computeOrderableDays() {
+        const result = [];
+        const now = new Date();
+        const currentMins = now.getHours() * 60 + now.getMinutes();
+
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(now);
+            d.setDate(now.getDate() + i);
+            const dayIdx = d.getDay();
+            
+            if (openingHours[dayIdx]) {
+                if (i === 0 && currentMins > (openingHours[dayIdx].close - 20)) continue;
+                
+                const dateKey = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+                const label = (i === 0 ? 'Heute' : (i === 1 ? 'Morgen' : ['So','Mo','Di','Mi','Do','Fr','Sa'][dayIdx])) + `, ${pad(d.getDate())}.${pad(d.getMonth()+1)}.`;
+                result.push({ dateKey, label, hours: openingHours[dayIdx], isToday: i === 0 });
+            }
+        }
+        return result;
+    }
+
+    let orderableDays = [];
+
+    async function onDayChange() {
+        const select = document.getElementById('daySelect');
+        const selectedDay = orderableDays[select.value];
+        if (selectedDay) {
+            await loadBookedSlots(selectedDay.dateKey);
+            generateTimeSlots(selectedDay);
+        }
+    }
+
+    function cartHasDoener() {
+        return cart.some(it => doenerCheckList.includes(it.name) || (Array.isArray(it.options) && it.options.some(o => o.includes('Döner Fleisch'))));
+    }
+
+    function isAfter1730(timeStr) {
+        if (!timeStr) return false;
+        const parts = timeStr.replace(' Uhr', '').split(':');
+        const hrs = parseInt(parts[0], 10);
+        const mins = parseInt(parts[1], 10);
+        return (hrs > 17) || (hrs === 17 && mins > 30);
+    }
+
+    function parseTimeSlotMins(timeStr) {
+        if (!timeStr || !timeStr.includes(':')) return -1;
+        const clean = timeStr.split(' ')[0];
+        const parts = clean.split(':');
+        return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+    }
+
+    function generateTimeSlots(day) {
+        const select = document.getElementById('timeSelect');
+        const previousVal = select.value;
+        select.innerHTML = '';
+        const now = new Date();
+        const currentMins = now.getHours() * 60 + now.getMinutes();
+        let startMins = day.hours.open + 20;
+        const lastOrderMins = day.hours.close - 10;
+
+        if (day.isToday) startMins = Math.max(startMins, Math.ceil((currentMins + 20) / 10) * 10);
+
+        const hasDoener = cartHasDoener();
+
+        let count = 0;
+        for (let m = startMins; m <= lastOrderMins; m += 10) {
+            const timeStr = `${pad(Math.floor(m / 60))}:${pad(m % 60)} Uhr`;
+            const isBooked = bookedSlots.includes(timeStr);
+            const isAfter5 = isAfter1730(timeStr);
+            const isDisabled = isBooked || (hasDoener && isAfter5);
+
+            const opt = document.createElement('option');
+            opt.value = timeStr;
+            if (isBooked) {
+                opt.text = `${timeStr} (Ausgebucht)`;
+            } else if (hasDoener && isAfter5) {
+                opt.text = `${timeStr} (Döner ab 17:30 nicht mehr vorbestellbar)`;
+            } else {
+                opt.text = timeStr;
+            }
+            opt.disabled = isDisabled;
+            select.appendChild(opt);
+            if (!isDisabled) count++;
+        }
+        if (count === 0) {
+            select.innerHTML = '<option disabled selected>Keine freien Termine verfügbar</option>';
+        } else if (previousVal) {
+            const matchingOpt = Array.from(select.options).find(o => o.value === previousVal && !o.disabled);
+            if (matchingOpt) select.value = previousVal;
+        }
+    }
+
+    function toggleSection(id, el) {
+        const grid = document.getElementById(id);
+        const arrow = el.querySelector('.arrow-icon');
+        grid.style.display = grid.style.display === 'none' ? 'flex' : 'none';
+        arrow.style.transform = grid.style.display === 'none' ? 'rotate(-90deg)' : 'rotate(0deg)';
+    }
+
+    function toggleLegend() {
+        const content = document.getElementById('legendContent');
+        const arrow = document.getElementById('legendArrow');
+        content.classList.toggle('active');
+        arrow.style.transform = content.classList.contains('active') ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    let currentToastTimeout;
+    function showToast(message, type = false) {
+        const container = document.getElementById('toastContainer');
+        if (container.firstChild) { clearTimeout(currentToastTimeout); container.innerHTML = ''; }
+        const toast = document.createElement('div');
+        const isError = type === true || type === 'error';
+        const isRemoved = type === 'removed';
+        toast.className = 'toast' + (isError ? ' error' : '');
+        let iconSvg = '';
+        if (isError) {
+            iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+        } else if (isRemoved) {
+            iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+        } else {
+            iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>`;
+        }
+        toast.innerHTML = `${iconSvg}<span>${message}</span>`;
+        container.appendChild(toast);
+        requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('show')));
+        currentToastTimeout = setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => { if (toast.parentNode === container) container.removeChild(toast); }, 300);
+        }, 1600);
+    }
+
+    function handleOptionChange(el) {
+        if (el && el.checked) {
+            if (el.value === 'Weniger Fleisch') {
+                document.querySelectorAll('.item-option[type="checkbox"]').forEach(cb => {
+                    if (cb.value.startsWith('Extra Fleisch')) cb.checked = false;
+                });
+            } else if (el.value.startsWith('Extra Fleisch')) {
+                document.querySelectorAll('.item-option[type="checkbox"]').forEach(cb => {
+                    if (cb.value === 'Weniger Fleisch') cb.checked = false;
+                });
+            }
+        }
+        updateModalLivePrice();
+    }
+
+    function updateModalLivePrice() {
+        if (!currentItem) return;
+        let p = currentItem.price;
+        document.querySelectorAll('.item-option:checked').forEach(cb => {
+            p += parseFloat(cb.dataset.price || 0);
+        });
+        const formatted = p.toFixed(2).replace('.', ',') + ' €';
+        document.getElementById('modalPrice').innerText = formatted;
+        document.getElementById('addToCartBtn').innerText = `In den Warenkorb (${formatted})`;
+    }
+
+    function isMeatSoldOut(label) {
+        if (!label) return false;
+        return getEffectiveSoldOutMeats().some(m => label.includes(m));
+    }
+
+    function openItem(name, price, cat) {
+        if (isStoreClosed) return;
+        if (isItemEffectivelySoldOut(name)) { showToast('Leider ausverkauft.', true); return; }
+
+        currentItem = { name, price, cat };
+        document.getElementById('modalTitle').innerText = name;
+        const c = document.getElementById('optionsContainer');
+        c.innerHTML = '';
+        
+        (categoryOptions[cat] || []).forEach(opt => {
+            if (opt.isHeader) {
+                c.innerHTML += `<div class="modal-section-title">${opt.label}</div>`;
+            } else if (opt.isRadio) {
+                const isSoldOutMeat = isMeatSoldOut(opt.label);
+                const shouldBeChecked = opt.checked && !isSoldOutMeat;
+                c.innerHTML += `
+                    <label class="option-label" ${isSoldOutMeat ? 'style="opacity: 0.5; cursor: not-allowed; pointer-events: none;"' : (opt.locked ? 'style="pointer-events: none; opacity: 0.8;"' : '')}>
+                        <span class="option-text">${opt.label} ${isSoldOutMeat ? '<strong style="color:var(--danger); font-size:0.72rem;">(Ausverkauft)</strong>' : ''}</span>
+                        <input type="radio" name="${opt.name}" value="${opt.label}" data-price="${opt.price}" data-default="${shouldBeChecked ? 'true' : 'false'}" class="item-option" onchange="updateModalLivePrice()" ${shouldBeChecked ? 'checked' : ''} ${isSoldOutMeat ? 'disabled' : ''}>
+                        <div class="custom-radio"></div>
+                    </label>
+                `;
+            } else {
+                const isExtraDoenerOut = opt.label.includes('Döner Fleisch') && (isItemEffectivelySoldOut('Kebab im Fladenbrot') || isItemEffectivelySoldOut('Pizza Döner'));
+                c.innerHTML += `
+                    <label class="option-label" ${isExtraDoenerOut ? 'style="opacity: 0.5; cursor: not-allowed; pointer-events: none;"' : (opt.locked ? 'style="pointer-events: none; opacity: 0.8;"' : '')}>
+                        <span class="option-text">${opt.label} ${isExtraDoenerOut ? '<strong style="color:var(--danger); font-size:0.72rem;">(Ausverkauft)</strong>' : ''}</span>
+                        <input type="checkbox" value="${opt.label}" data-price="${opt.price}" data-default="${opt.checked ? 'true' : 'false'}" data-sauce="${opt.isSauce ? 'true' : 'false'}" data-salad="${opt.isSalad ? 'true' : 'false'}" data-locked="${opt.locked ? 'true' : 'false'}" class="item-option" onchange="handleOptionChange(this)" ${opt.checked && !isExtraDoenerOut ? 'checked' : ''} ${(opt.locked || isExtraDoenerOut) ? 'disabled' : ''}>
+                        <div class="custom-checkbox"></div>
+                    </label>
+                `;
+            }
+        });
+
+        // Optionen zu zusammenhängenden Listen-Gruppen bündeln
+        let optGroup = null;
+        Array.from(c.children).forEach(el => {
+            if (el.classList.contains('option-label')) {
+                if (!optGroup) {
+                    optGroup = document.createElement('div');
+                    optGroup.className = 'option-group';
+                    c.insertBefore(optGroup, el);
+                }
+                optGroup.appendChild(el);
+            } else {
+                optGroup = null;
+            }
+        });
+
+        const radioGroups = {};
+        c.querySelectorAll('input[type="radio"]').forEach(r => {
+            if (!radioGroups[r.name]) radioGroups[r.name] = [];
+            radioGroups[r.name].push(r);
+        });
+        Object.keys(radioGroups).forEach(groupName => {
+            const group = radioGroups[groupName];
+            const hasChecked = group.some(r => r.checked);
+            if (!hasChecked) {
+                const firstAvailable = group.find(r => !r.disabled);
+                if (firstAvailable) {
+                    firstAvailable.checked = true;
+                }
+            }
+        });
+
+        updateModalLivePrice();
+        document.getElementById('itemModal').classList.add('active');
+    }
+
+    function forceCloseModal(id) { document.getElementById(id).classList.remove('active'); }
+    function closeModal(e, id) { if (e.target.id === id) forceCloseModal(id); }
+
+    function buildSmartKitchenOptions() {
+        const chosenRadios = [];
+        const chosenSauces = [];
+        let hasSauceOptions = false;
+        const saladCheckboxes = [];
+        const checkedSalads = [];
+        const uncheckedSalads = [];
+        const defaultCheckboxes = [];
+        const uncheckedDefaults = [];
+        const checkedDefaults = [];
+        const addedExtras = [];
+
+        let totalPrice = currentItem.price;
+
+        document.querySelectorAll('.item-option').forEach(input => {
+            const val = input.value;
+            const pr = parseFloat(input.dataset.price || 0);
+            const isDef = input.dataset.default === 'true';
+            const isSauce = input.dataset.sauce === 'true';
+            const isSalad = input.dataset.salad === 'true';
+            const isLocked = input.dataset.locked === 'true';
+
+            if (input.type === 'radio') {
+                if (input.checked) {
+                    chosenRadios.push(val);
+                    totalPrice += pr;
+                }
+            } else if (input.type === 'checkbox') {
+                if (input.checked) totalPrice += pr;
+
+                if (isSauce) {
+                    hasSauceOptions = true;
+                    if (input.checked) chosenSauces.push(val);
+                } else if (isSalad) {
+                    saladCheckboxes.push(val);
+                    if (input.checked) {
+                        checkedSalads.push(val);
+                    } else {
+                        uncheckedSalads.push('OHNE ' + val);
+                    }
+                } else if (isLocked) {
+                    if (input.checked) addedExtras.push(val);
+                } else if (isDef) {
+                    defaultCheckboxes.push(val);
+                    if (input.checked) {
+                        checkedDefaults.push(val);
+                    } else {
+                        uncheckedDefaults.push('OHNE ' + val);
+                    }
+                } else {
+                    if (input.checked) {
+                        addedExtras.push(val);
+                    }
+                }
+            }
+        });
+
+        const summaryParts = [...chosenRadios];
+
+        if (hasSauceOptions) {
+            if (chosenSauces.length > 0) {
+                summaryParts.push(...chosenSauces);
+            } else {
+                summaryParts.push('OHNE Sauce');
+            }
+        }
+
+        if (saladCheckboxes.length > 0) {
+            if (checkedSalads.length === 0) {
+                summaryParts.push('OHNE Salat');
+            } else if (uncheckedSalads.length > 0) {
+                summaryParts.push(...uncheckedSalads);
+            }
+        }
+
+        if (defaultCheckboxes.length > 0) {
+            if (checkedDefaults.length === 0) {
+                summaryParts.push('Komplett ohne Salat/Saucen');
+            } else if (uncheckedDefaults.length > 0) {
+                summaryParts.push(...uncheckedDefaults);
+            }
+        }
+
+        summaryParts.push(...addedExtras);
+
+        return { options: summaryParts, price: totalPrice };
+    }
+
+    function addToCart() {
+        const result = buildSmartKitchenOptions();
+
+        const timeSel = document.getElementById('timeSelect');
+        const selectedTime = timeSel ? timeSel.value : '';
+        const hasExtraDoenerMeat = result.options.some(o => o.includes('Döner Fleisch'));
+        const isDoener = doenerCheckList.includes(currentItem.name) || hasExtraDoenerMeat;
+
+        if (isDoener && isAfter1730(selectedTime)) {
+            showToast('Döner ist nach 17:30 Uhr leider nicht mehr vorbestellbar.', true);
+            return;
+        }
+
+        const optionsKey = result.options.join(' | ');
+
+        const existingItem = cart.find(it => it.name === currentItem.name && it.options.join(' | ') === optionsKey);
+        if (existingItem) {
+            existingItem.qty = (existingItem.qty || 1) + 1;
+        } else {
+            cart.push({ name: currentItem.name, price: result.price, options: result.options, qty: 1, cat: currentItem.cat });
+        }
+
+        saveCartToStorage();
+        updateCartBadge();
+        showToast(`${currentItem.name} hinzugefügt`);
+        forceCloseModal('itemModal');
+    }
+
+    function changeCartQty(index, delta) {
+        if (!cart[index]) return;
+        const itemName = cart[index].name;
+        cart[index].qty = (cart[index].qty || 1) + delta;
+        if (cart[index].qty <= 0) {
+            cart.splice(index, 1);
+            showToast(`${itemName} entfernt`, 'removed');
+        }
+        saveCartToStorage();
+        updateCartBadge();
+        openCart();
+    }
+
+    function selectPresetTip(amount) {
+        tipAmount = amount;
+        const tipInput = document.getElementById('customTipInput');
+        if (tipInput) tipInput.value = amount > 0 ? amount.toFixed(2).replace('.', ',') : '';
+        updateTipPillHighlight(amount);
+        updateCartTotal();
+    }
+
+    function updateTipPillHighlight(amount) {
+        [0, 1, 2, 3].forEach(val => {
+            const btn = document.getElementById('tipBtn' + val);
+            if (btn) btn.classList.toggle('active', amount === val);
+        });
+    }
+
+    function setCustomTip(value) {
+        let parsed = parseFloat(value.replace(',', '.'));
+        tipAmount = (isNaN(parsed) || parsed < 0) ? 0 : parsed;
+        updateTipPillHighlight(tipAmount);
+        updateCartTotal();
+    }
+
+    function updateCartTotal() {
+        let baseTotal = 0;
+        cart.forEach(item => { baseTotal += item.price * (item.qty || 1); });
+        cartTotalForPayPal = baseTotal + tipAmount;
+        const totalSpan = document.getElementById('cartTotalPrice');
+        if (totalSpan) totalSpan.innerText = cartTotalForPayPal.toFixed(2).replace('.', ',') + ' €';
+    }
+
+    async function openCart() {
+        if (isStoreClosed) return;
+        document.getElementById('cartModal').classList.add('active');
+        
+        const cont = document.getElementById('cartItemsContainer');
+        const totalRow = document.getElementById('cartTotalRow');
+        const settingsBox = document.getElementById('checkoutSettings');
+        const paypalContainer = document.getElementById('paypal-button-container');
+
+        if (cart.length === 0) {
+            cont.innerHTML = `
+                <div class="empty-cart-state">
+                    <div class="empty-cart-icon-wrap" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                    </div>
+                    <div class="empty-cart-title">Dein Warenkorb ist leer</div>
+                    <div class="empty-cart-text">Wähle einfach ein Gericht aus der Speisekarte aus, um zu starten.</div>
+                    <button type="button" class="empty-cart-btn" onclick="forceCloseModal('cartModal')">Zur Speisekarte</button>
+                </div>
+            `;
+            if (totalRow) totalRow.style.display = 'none';
+            if (settingsBox) settingsBox.style.display = 'none';
+            if (paypalContainer) paypalContainer.style.display = 'none';
+            document.getElementById('floatingCart').style.display = 'none';
+            return;
+        }
+
+        if (totalRow) totalRow.style.display = 'flex';
+        if (settingsBox) settingsBox.style.display = 'block';
+        if (paypalContainer) paypalContainer.style.display = 'block';
+        updateCartBadge();
+
+        document.getElementById('timeSelect').innerHTML = '<option>Lade Termine...</option>';
+        orderableDays = computeOrderableDays();
+        const daySelect = document.getElementById('daySelect');
+        daySelect.innerHTML = '';
+        orderableDays.forEach((d, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.text = d.label;
+            daySelect.appendChild(opt);
+        });
+
+        const tipInput = document.getElementById('customTipInput');
+        if (tipInput) tipInput.value = tipAmount > 0 ? tipAmount.toFixed(2).replace('.', ',') : '';
+        updateTipPillHighlight(tipAmount);
+
+        cont.innerHTML = '';
+        cart.forEach((item, i) => {
+            const qty = item.qty || 1;
+            const lineTotal = (item.price * qty).toFixed(2).replace('.', ',');
+            const extrasStr = item.options && item.options.length > 0 ? item.options.join(', ') : 'Standard';
+            cont.innerHTML += `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <div class="cart-item-title">${item.name}</div>
+                        <div class="cart-item-extras">${extrasStr}</div>
+                    </div>
+                    <div class="cart-item-right">
+                        <span class="cart-item-price">${lineTotal} €</span>
+                        <div class="qty-controls">
+                            <button type="button" class="qty-btn ${qty === 1 ? 'remove-btn' : ''}" onclick="changeCartQty(${i}, -1)" aria-label="Menge verringern">${qty === 1 ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' : '−'}</button>
+                            <span class="qty-val">${qty}</span>
+                            <button type="button" class="qty-btn" onclick="changeCartQty(${i}, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        updateCartTotal();
+        renderPayPal();
+        await onDayChange();
+    }
+
+    let isPayPalRendered = false;
+    function renderPayPal() {
+        if (typeof paypal === 'undefined' || cart.length === 0) return;
+        if (isPayPalRendered) return;
+
+        const loader = document.getElementById('paypal-loader');
+        const container = document.getElementById('paypal-button-container');
+        
+        loader.style.display = 'flex';
+        container.style.opacity = '0';
+
+        paypal.Buttons({
+            style: { layout: 'vertical', shape: 'pill', height: 50 },
+            onClick: async function(data, actions) {
+                const dayIdx = document.getElementById('daySelect').value;
+                const selectedDay = orderableDays[dayIdx];
+                const time = document.getElementById('timeSelect').value;
+                if (!selectedDay || !time || time.includes('Ausgebucht') || time.includes('Keine') || time.includes('Lade')) {
+                    showToast('Bitte wähle eine freie Abholzeit.', true);
+                    return actions.reject();
+                }
+
+                if (selectedDay.isToday) {
+                    const now = new Date();
+                    const currentMins = now.getHours() * 60 + now.getMinutes();
+                    const slotMins = parseTimeSlotMins(time);
+                    const minAllowedMins = Math.ceil((currentMins + 20) / 10) * 10;
+                    if (slotMins < minAllowedMins) {
+                        await loadBookedSlots(selectedDay.dateKey);
+                        generateTimeSlots(selectedDay);
+                        const newSuggested = document.getElementById('timeSelect').value;
+                        showToast(`Mind. 20 Min. Zubereitungszeit nötig. Zeit wurde auf ${newSuggested} aktualisiert.`, true);
+                        return actions.reject();
+                    }
+                }
+
+                await loadBookedSlots(selectedDay.dateKey);
+                if (bookedSlots.includes(time)) {
+                    generateTimeSlots(selectedDay);
+                    showToast('Dieser Termin wurde gerade vergeben. Bitte wähle eine neue Uhrzeit.', true);
+                    return actions.reject();
+                }
+
+                return actions.resolve();
+            },
+            createOrder: (data, actions) => {
+                return actions.order.create({ purchase_units: [{ amount: { value: cartTotalForPayPal.toFixed(2) } }] });
+            },
+            onApprove: async (data, actions) => {
+                const details = await actions.order.capture();
+                const day = orderableDays[document.getElementById('daySelect').value];
+                const time = document.getElementById('timeSelect').value;
+                const orderId = '#' + Math.floor(100 + Math.random() * 900);
+
+                let itemsOnlyText = '';
+                cart.forEach(it => {
+                    const q = it.qty || 1;
+                    const opts = it.options && it.options.length > 0 ? ` (${it.options.join(', ')})` : '';
+                    itemsOnlyText += `• ${q}x ${it.name}${opts}\n`;
+                });
+
+                const drinkNamesList = ['Cola', 'Cola Zero', 'Fanta', 'Mezzo', 'Sprite', 'Wasser', 'Uludağ', 'Uludağ Zero', 'Ayran'];
+                let gross7 = 0;
+                let gross19 = 0;
+                cart.forEach(it => {
+                    const q = it.qty || 1;
+                    const lineGross = it.price * q;
+                    const isStandaloneDrink = (it.cat && it.cat.startsWith('getraenk_')) || drinkNamesList.includes(it.name);
+                    const isMenuWithDrink = (it.cat && it.cat.startsWith('menu_')) || (it.name && it.name.startsWith('Menü:'));
+                    if (isStandaloneDrink) {
+                        gross19 += lineGross;
+                    } else if (isMenuWithDrink) {
+                        const drinkGross = 1.75 * q;
+                        gross19 += drinkGross;
+                        gross7 += Math.max(0, lineGross - drinkGross);
+                    } else {
+                        gross7 += lineGross;
+                    }
+                });
+
+                const net7 = +(gross7 / 1.07).toFixed(2);
+                const tax7 = +(gross7 - net7).toFixed(2);
+                const net19 = +(gross19 / 1.19).toFixed(2);
+                const tax19 = +(gross19 - net19).toFixed(2);
+                const safeTip = +tipAmount.toFixed(2);
+                const totalGrossNum = +(gross7 + gross19 + safeTip).toFixed(2);
+
+                const formattedTotal = totalGrossNum.toFixed(2).replace('.', ',') + ' €';
+
+                if (db) {
+                    await db.collection('orders').add({
+                        orderId,
+                        transactionId: details.id || '',
+                        date: day.dateKey,
+                        monthKey: day.dateKey.slice(0, 7),
+                        timeSlot: time,
+                        payment: 'PayPal',
+                        total: formattedTotal,
+                        totalNum: totalGrossNum,
+                        gross7: +gross7.toFixed(2),
+                        net7,
+                        tax7,
+                        gross19: +gross19.toFixed(2),
+                        net19,
+                        tax19,
+                        tipAmount: safeTip,
+                        status: 'open',
+                        items: cart.map(it => ({
+                            name: it.name,
+                            qty: it.qty || 1,
+                            unitPrice: it.price,
+                            lineTotal: +((it.price * (it.qty || 1)).toFixed(2)),
+                            options: it.options || [],
+                            cat: it.cat || ''
+                        })),
+                        itemsSummary: itemsOnlyText.trim(),
+                        createdAt: new Date()
+                    });
+                }
+
+                let orderText = `Bestellung ${orderId}\nTransaktions-ID: ${details.id || '-'}\nAbholung: ${day.label} um ${time}\nZahlung: PayPal\n\n`;
+                cart.forEach(it => {
+                    const q = it.qty || 1;
+                    const opts = it.options && it.options.length > 0 ? ` (${it.options.join(', ')})` : '';
+                    orderText += `- ${q}x ${it.name}${opts}: ${(it.price * q).toFixed(2).replace('.', ',')} €\n`;
+                });
+                orderText += `\n--- Steuer-Aufschlüsselung ---\n`;
+                orderText += `Speisen (7% MwSt.): ${gross7.toFixed(2).replace('.', ',')} € (Netto: ${net7.toFixed(2).replace('.', ',')} € | MwSt.: ${tax7.toFixed(2).replace('.', ',')} €)\n`;
+                if (gross19 > 0) {
+                    orderText += `Getränke & Pfand (19% MwSt.): ${gross19.toFixed(2).replace('.', ',')} € (Netto: ${net19.toFixed(2).replace('.', ',')} € | MwSt.: ${tax19.toFixed(2).replace('.', ',')} €)\n`;
+                }
+                if (safeTip > 0) {
+                    orderText += `Trinkgeld (0% MwSt.): ${safeTip.toFixed(2).replace('.', ',')} €\n`;
+                }
+                orderText += `Gesamtbetrag: ${formattedTotal}\n`;
+
+                emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    to_email: ORDER_NOTIFY_EMAIL,
+                    pickup_time: `${day.label} um ${time}`,
+                    transaction_id: details.id,
+                    total_amount: cartTotalForPayPal.toFixed(2) + ' €',
+                    order_details: orderText
+                }).catch(console.error);
+
+                const waUrl = `https://wa.me/491606181282?text=` + encodeURIComponent(orderText);
+                document.getElementById('whatsappSendBtn').href = waUrl;
+                
+                document.getElementById('confirmPickupTimeDisplay').innerText = `Abholung: ${day.label} um ${time}`;
+                
+                let itemsHtml = '';
+                cart.forEach(it => {
+                    const q = it.qty || 1;
+                    const opts = it.options && it.options.length > 0 ? `<span class="rc-opts">${it.options.join(', ')}</span>` : '';
+                    const linePr = (it.price * q).toFixed(2).replace('.', ',') + ' €';
+                    itemsHtml += `
+                        <div class="rc-item">
+                            <div class="rc-row strong">
+                                <span>${q}× ${it.name}</span>
+                                <span>${linePr}</span>
+                            </div>
+                            ${opts}
+                        </div>
+                    `;
+                });
+                if (tipAmount > 0) {
+                    itemsHtml += `
+                        <div class="rc-row muted">
+                            <span>Trinkgeld</span>
+                            <span>${tipAmount.toFixed(2).replace('.', ',')} €</span>
+                        </div>
+                    `;
+                }
+                itemsHtml += `
+                    <div class="rc-total">
+                        <span>Gesamt</span>
+                        <span>${formattedTotal}</span>
+                    </div>
+                    <div class="rc-tax">
+                        <div class="rc-row"><span>Enthaltene MwSt. 7% (Speisen)</span><span>${tax7.toFixed(2).replace('.', ',')} € (Netto: ${net7.toFixed(2).replace('.', ',')} €)</span></div>
+                        ${gross19 > 0 ? `<div class="rc-row"><span>Enthaltene MwSt. 19% (Getränke/Pfand)</span><span>${tax19.toFixed(2).replace('.', ',')} € (Netto: ${net19.toFixed(2).replace('.', ',')} €)</span></div>` : ''}
+                    </div>
+                `;
+                document.getElementById('confirmOrderDetails').innerHTML = itemsHtml;
+
+                try {
+                    localStorage.setItem('doener_grill_last_order', JSON.stringify({
+                        items: cart.map(it => ({
+                            name: it.name,
+                            price: it.price,
+                            options: Array.isArray(it.options) ? it.options : [],
+                            qty: it.qty || 1,
+                            cat: it.cat || ''
+                        })),
+                        savedAt: Date.now()
+                    }));
+                } catch (e) { console.error(e); }
+
+                cart = [];
+                tipAmount = 0;
+                saveCartToStorage();
+                updateCartBadge();
+                renderRepeatOrderCard();
+
+                forceCloseModal('cartModal');
+                document.getElementById('confirmModal').classList.add('active');
+            }
+        }).render('#paypal-button-container').then(() => {
+            loader.style.display = 'none';
+            container.style.opacity = '1';
+        });
+
+        isPayPalRendered = true;
+    }
+
+    function finishAndCloseConfirm() {
+        cart = [];
+        tipAmount = 0;
+        saveCartToStorage();
+        updateCartBadge();
+        forceCloseModal('confirmModal');
+    }
+
+    function renderRepeatOrderCard() {
+        const card = document.getElementById('repeatOrderCard');
+        const summaryEl = document.getElementById('repeatOrderSummary');
+        if (!card || !summaryEl) return;
+        try {
+            const raw = localStorage.getItem('doener_grill_last_order');
+            if (!raw) { card.style.display = 'none'; return; }
+            const data = JSON.parse(raw);
+            if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+                card.style.display = 'none';
+                return;
+            }
+            const parts = data.items.map(it => `${it.qty || 1}× ${it.name}`);
+            summaryEl.innerText = parts.join(', ');
+            card.style.display = 'flex';
+        } catch (e) {
+            card.style.display = 'none';
+        }
+    }
+
+    function repeatLastOrder() {
+        if (isStoreClosed) return;
+        try {
+            const raw = localStorage.getItem('doener_grill_last_order');
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            if (!data || !Array.isArray(data.items) || data.items.length === 0) return;
+
+            let addedCount = 0;
+            let skippedNames = [];
+
+            data.items.forEach(it => {
+                if (isItemEffectivelySoldOut(it.name)) {
+                    skippedNames.push(it.name);
+                    return;
+                }
+                const opts = Array.isArray(it.options) ? it.options : [];
+                const optionsKey = opts.join(' | ');
+                const existing = cart.find(c => c.name === it.name && (c.options || []).join(' | ') === optionsKey);
+                if (existing) {
+                    existing.qty = (existing.qty || 1) + (it.qty || 1);
+                } else {
+                    cart.push({
+                        name: it.name,
+                        price: it.price,
+                        options: opts,
+                        qty: it.qty || 1,
+                        cat: it.cat || ''
+                    });
+                }
+                addedCount++;
+            });
+
+            if (addedCount === 0) {
+                showToast('Artikel deiner letzten Bestellung sind leider ausverkauft.', true);
+                return;
+            }
+
+            saveCartToStorage();
+            updateCartBadge();
+            if (skippedNames.length > 0) {
+                showToast(`Hinzugefügt (ausverkauft: ${skippedNames.join(', ')})`);
+            } else {
+                showToast('Letzte Bestellung in den Warenkorb gelegt');
+            }
+            openCart();
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    updateCartBadge();
+    renderRepeatOrderCard();
+    updateLiveOpenBadge();
+    setInterval(() => {
+        updateLiveOpenBadge();
+        applySoldOutState();
+        const cartModal = document.getElementById('cartModal');
+        if (cartModal && cartModal.classList.contains('active') && orderableDays.length > 0) {
+            const selDay = orderableDays[document.getElementById('daySelect').value];
+            if (selDay && selDay.isToday) {
+                generateTimeSlots(selDay);
+            }
+        }
+    }, 30000);
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
+    }
+</script>
+</body>
+</html>
