@@ -2670,7 +2670,7 @@
                     to_email: ORDER_NOTIFY_EMAIL,
                     pickup_time: `${day.label} um ${time}`,
                     transaction_id: details.id,
-                    total_amount: cartTotalForPayPal.toFixed(2) + ' €',
+                    total_amount: formattedTotal,
                     order_details: orderText
                 }).catch(console.error);
 

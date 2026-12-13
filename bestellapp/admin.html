@@ -1433,6 +1433,9 @@
         margin: 22px 0 6px 0;
     }
 
+    .upcoming-day { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin: 16px 0 2px 2px; }
+    .upcoming-day:first-child { margin-top: 4px; }
+    .upcoming-day span { text-transform: none; letter-spacing: 0; font-weight: 500; }
     .order-customer { font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin: 4px 0 6px 0; }
     .kds-card .order-customer { padding: 0 16px; margin: 8px 0 0 0; font-size: 1.05rem; }
 
@@ -2048,6 +2051,19 @@
             </div>
             <div id="todayOrdersList" style="font-size: 0.82rem; color: var(--text-muted);">
                 Lade heutige Bestellungen...
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-top" style="margin-bottom: 8px;">
+                <div>
+                    <h3 class="section-heading">Kommende Bestellungen</h3>
+                    <div class="section-desc">Vorbestellungen der nächsten Tage</div>
+                </div>
+                <span class="orders-badge" id="upcomingOrdersCount">0</span>
+            </div>
+            <div id="upcomingOrdersList" style="font-size: 0.82rem; color: var(--text-muted);">
+                Lade kommende Bestellungen...
             </div>
         </div>
 
@@ -2995,6 +3011,7 @@
             document.getElementById('menuBurgerBtn').style.display = 'inline-flex';
             loadPanel();
             listenToTodayOrders();
+            listenToUpcomingOrders();
             syncBookedSlots();
             purgeOldCustomerData();
             initMonthSelector();
@@ -3009,6 +3026,7 @@
             document.getElementById('menuBurgerBtn').style.display = 'none';
             forceCloseAdminMenuModal();
             if (unsubscribeOrders) unsubscribeOrders();
+            if (unsubscribeUpcoming) { unsubscribeUpcoming(); unsubscribeUpcoming = null; }
         }
     });
 
@@ -3620,6 +3638,58 @@
             });
         }, err => {
             listEl.innerHTML = 'Bestellungen konnten nicht geladen werden.';
+        });
+    }
+
+    // Vorbestellungen für die kommenden Tage (live)
+    let unsubscribeUpcoming = null;
+    function listenToUpcomingOrders() {
+        const listEl = document.getElementById('upcomingOrdersList');
+        const badgeEl = document.getElementById('upcomingOrdersCount');
+        if (!listEl) return;
+        if (unsubscribeUpcoming) unsubscribeUpcoming();
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const dayNames = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const tomorrowStr = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
+
+        unsubscribeUpcoming = db.collection('orders').where('date', '>', todayStr).onSnapshot(snapshot => {
+            const orders = [];
+            snapshot.forEach(doc => { const d = doc.data(); d._docId = doc.id; orders.push(d); });
+            orders.sort((a, b) => (a.date + (a.timeSlot || '')).localeCompare(b.date + (b.timeSlot || '')));
+            if (badgeEl) badgeEl.innerText = `${orders.length} Vorbestellt`;
+            if (orders.length === 0) {
+                listEl.innerHTML = 'Keine Vorbestellungen für die nächsten Tage.';
+                return;
+            }
+            let html = '';
+            let lastDate = '';
+            orders.forEach(o => {
+                if (o.date !== lastDate) {
+                    lastDate = o.date;
+                    const [y, m, d] = (o.date || '').split('-').map(Number);
+                    const dt = new Date(y, (m || 1) - 1, d || 1);
+                    const label = o.date === tomorrowStr ? 'Morgen' : dayNames[dt.getDay()];
+                    const count = orders.filter(x => x.date === o.date).length;
+                    html += `<div class="upcoming-day">${esc(label)}, ${pad(d)}.${pad(m)}. <span>· ${count} ${count === 1 ? 'Bestellung' : 'Bestellungen'}</span></div>`;
+                }
+                const totalHtml = o.total ? ` · ${esc(o.total)}` : '';
+                const itemsHtml = o.itemsSummary ? `<div class="order-card-items">${esc(o.itemsSummary)}</div>` : '';
+                html += `
+                    <div class="order-card">
+                        <div class="order-card-top">
+                            <span>${esc(o.timeSlot || '')}</span>
+                            <span style="color:var(--primary);">${esc(o.orderId || '')}${totalHtml}</span>
+                        </div>
+                        ${customerHtml(o)}
+                        ${itemsHtml}
+                    </div>`;
+            });
+            listEl.innerHTML = html;
+        }, err => {
+            console.error(err);
+            listEl.innerHTML = 'Kommende Bestellungen konnten nicht geladen werden.';
         });
     }
 
